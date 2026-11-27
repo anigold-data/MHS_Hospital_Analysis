@@ -1,0 +1,172 @@
+table _Measure(Stf)
+	lineageTag: 8191a3a1-f687-46e1-9560-a69c12b9e94a
+
+	measure 'Budgeted FTE' = AVERAGEX(VALUES(dim_date[MonthStart]), CALCULATE(SUM(fact_staffing[BudgetedFTE])))
+		lineageTag: 4226bbab-71a1-4d51-9e84-935b00bfc358
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Actual FTE' =
+			
+			AVERAGEX(
+			    VALUES( dim_date[MonthStart] ),
+			    CALCULATE( SUM( fact_staffing[ActualFTE] ) )
+			)
+		lineageTag: cf5ad2a9-64bd-4e40-a432-897c8d1f37b4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Vacancy Rate %' = DIVIDE(([Budgeted FTE] - [Actual FTE]), [Budgeted FTE], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: f8bd5fa3-5d16-484d-bdd8-243bf564557e
+
+	measure 'Agency Hours' = SUM(fact_staffing[AgencyHours])
+		formatString: 0
+		lineageTag: a14f847e-c35d-40e7-990f-f543ff293121
+
+	measure 'Staff Turnover %' =
+			
+			
+			VAR LeaversFTE = SUM(fact_staffing[LeaversFTE])
+			
+			VAR MonthsinPeriod = DISTINCTCOUNT(fact_staffing[MonthStart])
+			
+			VAR StaffTurnoverRate = DIVIDE(LeaversFTE, [Actual FTE]) * DIVIDE( 12, MonthsinPeriod)
+			
+			RETURN StaffTurnoverRate
+		formatString: #,0.00%;-#,0.00%;#,0.00%
+		lineageTag: f1c081f7-3ec2-48f6-8ae0-aa431f02e06e
+
+	measure 'Admissions per FTE' = DIVIDE([Total Admissions], [Actual FTE], 0)
+		lineageTag: c02a6af4-d8ab-441b-8378-0582d7688f36
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Training Non-Compliant Staff' = SUM(fact_staffing[TrainingNonCompliantStaff])
+		formatString: 0
+		lineageTag: 06c3a158-0764-4bfe-88d0-14775d5ee9d9
+
+	measure 'Staff Incidents' = SUM(fact_staffing[StaffIncidents])
+		formatString: 0
+		lineageTag: fc3c8d8f-e8cc-4b3a-a03a-565e4d06b159
+
+	measure 'Avg Sickness Rate %' =
+			
+			DIVIDE(
+			    SUMX( fact_staffing, fact_staffing[SicknessRatePct] * fact_staffing[ActualFTE] ),
+			    SUM( fact_staffing[ActualFTE] )
+			)
+		lineageTag: bea7b417-f8c3-44e0-833f-eb5c3e3b4f6a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Vacancy Rate YOY pts' =
+			
+			
+			VAR CurrentYear = [Vacancy Rate %]
+			VAR LastYear = CALCULATE([Vacancy Rate %], SAMEPERIODLASTYEAR(dim_date[Date]))
+			RETURN
+			    IF([Period Comparable] && NOT ISBLANK(CurrentYear) && NOT ISBLANK(LastYear), (CurrentYear - LastYear) * 100)
+		formatString: 0.0
+		lineageTag: b8ab560e-6d6f-4694-91ba-d563a7cba5e9
+
+	measure 'Staff Turnover Rate YOY Variance' =
+			
+			
+			VAR CurrentYear = [Staff Turnover %]
+			VAR LastYear = CALCULATE([Staff Turnover %], SAMEPERIODLASTYEAR(dim_date[Date]))
+			RETURN
+			    IF([Period Comparable] && NOT ISBLANK(CurrentYear) && NOT ISBLANK(LastYear), (CurrentYear - LastYear) * 100)
+		lineageTag: d5723589-3696-4783-9889-7923f5214850
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Sickness Rate YOY pts' =
+			
+			VAR CurrentValue = [Avg Sickness Rate %]
+			VAR PriorValue =
+			    CALCULATE( [Avg Sickness Rate %], SAMEPERIODLASTYEAR( dim_date[Date] ) )
+			RETURN
+			    IF(
+			        [Period Comparable]
+			            && NOT ISBLANK( CurrentValue )
+			            && NOT ISBLANK( PriorValue ),
+			        CurrentValue - PriorValue
+			    )
+		lineageTag: addfa385-5a4f-40f1-86ea-73cf503106ad
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sickness Mean' =
+			
+			AVERAGEX(
+			    CALCULATETABLE( VALUES( dim_date[MonthStart] ), REMOVEFILTERS( dim_date ) ),
+			    [Sickness Monthly Rate]
+			)
+		formatString: 0.00
+		lineageTag: 4e1c626c-7f06-43a3-9503-2fbb254573a8
+
+	measure 'Sickness Std Dev' =
+			
+			STDEVX.P(
+			    CALCULATETABLE( VALUES( dim_date[MonthStart] ), REMOVEFILTERS( dim_date ) ),
+			    [Sickness Monthly Rate]
+			)
+		formatString: 0.00
+		lineageTag: 938f9f33-acf9-4c39-b40a-f967d7a9c62d
+
+	measure 'Sickness Upper Limit' = [Sickness Mean] + 2 * [Sickness Std Dev]
+		formatString: 0.00
+		lineageTag: cd89209f-ff0a-44f3-b603-d9e12b11849d
+
+	measure 'Sickness Lower Limit' = [Sickness Mean] - 2 * [Sickness Std Dev]
+		formatString: 0.00
+		lineageTag: 1e941ef3-9ce4-414b-abbe-e5dbcbcc9d92
+
+	measure 'Staff Incidents YOY Variance' =
+			
+			
+			VAR LastYear = CALCULATE([Staff Incidents],SAMEPERIODLASTYEAR(dim_date[Date]))
+			VAR CurrentYear = [Staff Incidents]
+			
+			RETURN
+			    IF(
+			        [Period Comparable] && NOT ISBLANK(CurrentYear) && NOT ISBLANK(LastYear),
+			        DIVIDE(CurrentYear - LastYear, LastYear)
+			    )
+		lineageTag: 1c9c87c6-6d07-4f09-b876-b31fd2aa5165
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sickness Monthly Rate' =
+			
+			CALCULATE(
+			    [Avg Sickness Rate %],
+			    ALLEXCEPT( dim_date, dim_date[MonthStart] )
+			)
+		lineageTag: 00089bdc-2101-474c-970e-13b899cb66db
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Dummy
+		dataType: string
+		isHidden
+		lineageTag: f2ed78e2-88b7-4bb5-a048-ab7016446efe
+		summarizeBy: none
+		sourceColumn: Dummy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measure(Stf) = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Dummy = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Dummy", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,276 @@
+table _Measures(Adm)
+	isHidden
+	lineageTag: 23e9030a-7a06-485f-9cb7-34cbd4425204
+
+	measure 'Total Admissions' = DISTINCTCOUNT(fact_admissions[AdmissionID])
+		formatString: #,0
+		lineageTag: 721290e9-2bdb-4612-a2b9-fd3eed434998
+
+	measure 'Emergency Admissions' = CALCULATE([Total Admissions], fact_admissions[AdmissionType] = "Emergency")
+		formatString: 0
+		lineageTag: 48f677e2-f47d-4416-806c-7fac7b5bbb01
+
+	measure 'Elective Admissions' = CALCULATE([Total Admissions], fact_admissions[AdmissionType] = "Elective")
+		formatString: 0
+		lineageTag: e3fd5473-394d-4c27-9e3c-ef3d8240b93a
+
+	measure 'Emergency Admission %' =
+			
+			IF(
+			    ISBLANK([Emergency Admissions]) && ISBLANK([Total Admissions]),
+			    BLANK(),
+			    DIVIDE([Emergency Admissions], [Total Admissions], 0)
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: fa160e6e-e8ea-498e-843e-eca2c10a52ce
+
+	measure 'Total Bed Days' = SUM(fact_admissions[LengthOfStayDays])
+		formatString: 0
+		lineageTag: d475818f-43e1-48b6-b825-bfaaa1b72d38
+
+	measure 'Avg Length of Stay(Days)' = DIVIDE([Total Bed Days], [Total Admissions], 0)
+		formatString: 0.00
+		lineageTag: 478ceb39-1456-4a29-8977-92425c39ba0a
+
+	measure 'Long-Stay Patients (7+ days)' = CALCULATE([Total Admissions], fact_admissions[LengthOfStayDays] >= 7)
+		formatString: 0
+		lineageTag: 5776c9ed-7cc0-41ae-89f1-4f8cf3f1b3b9
+
+	measure 'Same-Day Discharge %' = DIVIDE(CALCULATE([Total Admissions], fact_admissions[LengthOfStayDays] = 0), [Total Admissions], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 1f46ba35-26c5-4e90-9a09-471a104b0d01
+
+	measure Discharges = CALCULATE([Total Admissions], USERELATIONSHIP(dim_date[DateKey], fact_admissions[DischargeDateKey]))
+		formatString: 0
+		lineageTag: 8e56d746-4687-49bd-8bff-9fdcf52c7d83
+
+	measure Deaths = SUM(fact_admissions[Died])
+		formatString: 0
+		lineageTag: 2909836a-a9a3-4db7-8aa8-104f7d2bc502
+
+	measure Readmissions = SUM(fact_admissions[Readmitted30Days])
+		formatString: 0
+		lineageTag: b4f43163-f628-48b4-b54b-cc395a978e6b
+
+	measure '30-Day Readmission Rate %' = DIVIDE([Readmissions], [Total Admissions], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 804aff8d-a94c-449c-93ae-8715c2192cdb
+
+	measure 'Mortality Rate %' = DIVIDE([Deaths], [Total Admissions], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 728dc3d7-51dc-4504-ab67-234ad6e589b5
+
+	measure 'Unique Patients' = DISTINCTCOUNT(fact_admissions[PatientID])
+		formatString: 0
+		lineageTag: c17cdcef-ec61-41e6-b43d-1ad1706c5921
+
+	measure 'Admissions YOY Variance' =
+			
+			
+			VAR LastYear = CALCULATE([Total Admissions],SAMEPERIODLASTYEAR(dim_date[Date]))
+			VAR CurrentYear = [Total Admissions]
+			
+			RETURN
+			    IF(
+			        [Period Comparable] && NOT ISBLANK(CurrentYear) && NOT ISBLANK(LastYear),
+			        DIVIDE(CurrentYear - LastYear, LastYear)
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 0363ccb6-58d5-4b0f-b785-be9cc0cf1eab
+
+	measure 'Maternity Admissions' = CALCULATE([Total Admissions], fact_admissions[AdmissionType] = "Maternity")
+		formatString: 0
+		lineageTag: ee629848-9b50-4681-816e-2fe9a62c5d6c
+
+	measure 'Satisfaction Responses' =
+			
+			COUNT( fact_admissions[PatientSatisfaction_1to5] )
+		formatString: 0
+		lineageTag: ebcbab24-4a35-4fe6-81ce-c5e0e313338a
+
+	measure 'Response Rate %' =
+			
+			DIVIDE(
+			    [Satisfaction Responses],
+			    COUNTROWS( fact_admissions )
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: a2db6836-80ba-42ed-9b93-ab537ef068d8
+
+	measure '% Satisfied (4-5)' =
+			
+			VAR Responses = [Satisfaction Responses]
+			VAR Satisfied = [Satisfied 4-5]
+			RETURN
+			    IF( Responses >= 30, DIVIDE( Satisfied, Responses ) )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: fbe07e3c-898f-4be9-858d-be4bc67b24bd
+
+	measure 'Readmission Trust Rate' =
+			
+			CALCULATE( [30-Day Readmission Rate %], REMOVEFILTERS( dim_department ) )
+		lineageTag: 982ce088-820d-4f0b-8955-ae894ea6f991
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Readmission Funnel Z' =
+			
+			VAR p = [Readmission Trust Rate]
+			VAR n = [Total Admissions]
+			VAR se = IF( n > 0, SQRT( DIVIDE( p * ( 1 - p ), n ) ) )
+			RETURN
+			    IF( se > 0, DIVIDE( [30-Day Readmission Rate %] - p, se ) )
+		lineageTag: f715d3ca-c702-42b4-904f-2a743182276e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Readmission Mean' =
+			
+			CALCULATE( [30-Day Readmission Rate %], REMOVEFILTERS( dim_date ) )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: bc7d2d15-6a32-48be-a543-f95448fb9b26
+
+	measure 'Readmission Upper Limit' =
+			
+			VAR p = [Readmission Mean]
+			VAR n = [Total Admissions]
+			RETURN
+			    IF( n > 0, MIN( 1, p + 3 * SQRT( DIVIDE( p * ( 1 - p ), n ) ) ) )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: c4743a27-d733-4139-92b0-47d50e1c75bc
+
+	measure 'Readmission Lower Limit' =
+			
+			VAR p = [Readmission Mean]
+			VAR n = [Total Admissions]
+			RETURN
+			    IF( n > 0, MAX( 0, p - 3 * SQRT( DIVIDE( p * ( 1 - p ), n ) ) ) )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 15d3bcf3-f656-44ee-9f2a-c27c3c9d6a5c
+
+	measure 'Avg Satisfaction' =
+			
+			IF(
+			    [Satisfaction Responses] >= 30,
+			    AVERAGE( fact_admissions[PatientSatisfaction_1to5] )
+			)
+		formatString: 0.0
+		lineageTag: 26db5e42-2881-46e6-8d94-c23f6133ef3f
+
+	measure 'Satisfaction YoY (score)' =
+			
+			VAR CurrentValue = [Avg Satisfaction]
+			VAR PriorValue =
+			    CALCULATE( [Avg Satisfaction], SAMEPERIODLASTYEAR( dim_date[Date] ) )
+			RETURN
+			    IF(
+			        [Period Comparable] && NOT ISBLANK( CurrentValue ) && NOT ISBLANK( PriorValue ),
+			        CurrentValue - PriorValue
+			    )
+		lineageTag: f9697024-7fa1-42a0-8068-33fa20f78a75
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Emergency Admission YOY Variance' =
+			
+			
+			VAR CurrentYear = [Emergency Admission %]
+			VAR LastYear = CALCULATE([Emergency Admission %], SAMEPERIODLASTYEAR(dim_date[Date]))
+			RETURN
+			    IF([Period Comparable] && NOT ISBLANK(CurrentYear) && NOT ISBLANK(LastYear), (CurrentYear - LastYear) * 100)
+		lineageTag: b9af1d77-3fa5-4bc2-ba0f-abe38c972131
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Length of Stay YOY Variance' =
+			
+			
+			VAR LastYear = CALCULATE([Avg Length of Stay(Days)],SAMEPERIODLASTYEAR(dim_date[Date]))
+			VAR CurrentYear = [Avg Length of Stay(Days)]
+			
+			RETURN
+			    IF(
+			        [Period Comparable] && NOT ISBLANK(CurrentYear) && NOT ISBLANK(LastYear),
+			        DIVIDE(CurrentYear - LastYear, LastYear)
+			    )
+		lineageTag: 2250321b-aa3a-46f7-affc-55a81fc16313
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Satisfied YOY pp' =
+			
+			VAR CurrentValue = [% Satisfied (4-5)]
+			VAR PriorValue =
+			    CALCULATE( [% Satisfied (4-5)], SAMEPERIODLASTYEAR( dim_date[Date] ) )
+			RETURN
+			    IF(
+			        [Period Comparable] && NOT ISBLANK( CurrentValue ) && NOT ISBLANK( PriorValue ),
+			        ( CurrentValue - PriorValue ) * 100
+			    )
+		lineageTag: 0bea5654-5d9c-45df-88a7-e5873b432443
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Satisfied 4-5' = ```
+			
+			    CALCULATE(
+			        COUNTROWS( fact_admissions ),
+			        fact_admissions[PatientSatisfaction_1to5] >= 4
+			    )
+			```
+		formatString: 0
+		lineageTag: d4ec9836-840a-4bcc-91c3-e901195dd1ac
+
+	measure 'Mortality Rate YOY pp' =
+			
+			VAR CurrentValue = [Mortality Rate %]
+			VAR PriorValue =
+			    CALCULATE( [Mortality Rate %], SAMEPERIODLASTYEAR( dim_date[Date] ) )
+			RETURN
+			    IF(
+			        [Period Comparable] && NOT ISBLANK( CurrentValue ) && NOT ISBLANK( PriorValue ),
+			        ( CurrentValue - PriorValue ) * 100
+			    )
+		lineageTag: 01e76095-944f-45a4-bb4b-e25e729ca3db
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Readmission Rate YOY pp' =
+			
+			VAR CurrentValue = [30-Day Readmission Rate %]
+			VAR PriorValue =
+			    CALCULATE( [30-Day Readmission Rate %], SAMEPERIODLASTYEAR( dim_date[Date] ) )
+			RETURN
+			    IF(
+			        [Period Comparable] && NOT ISBLANK( CurrentValue ) && NOT ISBLANK( PriorValue ),
+			        ( CurrentValue - PriorValue ) * 100
+			    )
+		lineageTag: a21f972f-a1f7-4924-bf39-ea74608e0dce
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Dummy
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 81eae551-5192-4264-b5b9-50be7500403e
+		summarizeBy: sum
+		sourceColumn: Dummy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures(Adm) = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlKKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Dummy = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Dummy", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+

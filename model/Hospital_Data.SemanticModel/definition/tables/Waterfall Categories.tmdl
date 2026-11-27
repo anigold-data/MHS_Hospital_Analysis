@@ -1,0 +1,37 @@
+table 'Waterfall Categories'
+	lineageTag: cc3c80ac-099b-496b-99c4-c2158003a378
+
+	column Category
+		lineageTag: 0fc18d8f-d3bb-4da5-940b-0daa3e064599
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Category]
+
+		annotation SummarizationSetBy = Automatic
+
+	column SortOrder
+		formatString: 0
+		lineageTag: 356782bc-1fd9-4fff-8209-313197f59b14
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [SortOrder]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Waterfall Categories' = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Category", STRING,
+				    "SortOrder", INTEGER,
+				    {
+				        {"Admission Income", 1},
+				        {"Pay Cost", 2},
+				        {"Non-Pay Cost", 3},
+				        {"Surplus / Deficit", 4}
+				    }
+				)
+
+	annotation PBI_Id = fa4decf0889847f8b51bc70a0ef2e03b
+

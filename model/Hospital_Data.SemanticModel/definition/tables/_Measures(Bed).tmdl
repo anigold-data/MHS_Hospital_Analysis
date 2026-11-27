@@ -1,0 +1,129 @@
+table _Measures(Bed)
+	lineageTag: 1caced36-653a-46cc-b7bd-1d825cbd5ac6
+
+	measure 'Available Beds' = SUM(fact_bed_occupancy[AvailableBeds])
+		formatString: 0
+		lineageTag: 3d7524c5-770c-432e-b1c9-f53e1035b309
+
+	measure 'Occupied Beds' = SUM(fact_bed_occupancy[OccupiedBeds])
+		formatString: #,0
+		lineageTag: 5d8b408e-986f-4cf0-8b29-280904bfa455
+
+	measure 'Bed Occupancy %' = DIVIDE([Occupied Beds], [Available Beds], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: d9526518-fa14-4151-807c-a4baf55074d4
+
+	measure 'Delayed Discharge Bed' = SUM(fact_bed_occupancy[DelayedDischarges])
+		formatString: 0
+		lineageTag: 4f80632f-527b-4b2b-be75-fe1ed305725b
+
+	measure 'Delayed Discharge Rate %' = DIVIDE([Delayed Discharge Bed], [Occupied Beds], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 46138a1d-6a72-4e9d-ab71-5feb80739d5c
+
+	measure 'Days Above 92% Occupancy' = COUNTROWS(FILTER(VALUES(dim_date), [Bed Occupancy %] > 0.92))
+		formatString: 0
+		lineageTag: 4d5fe8f4-2b99-42c5-affb-33291df432d5
+
+	measure 'Bed Turnover Rate' = DIVIDE([Total Admissions], [Available Beds], 0)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 29481e82-d36c-4720-afec-f5e1c57807c2
+
+	measure 'Bed Occupancy Variance Year(pp)' =
+			
+			
+			VAR CurrentYear = [Bed Occupancy %]
+			VAR LastYear = CALCULATE([Bed Occupancy %], SAMEPERIODLASTYEAR(dim_date[Date]))
+			
+			RETURN
+			    IF([Period Comparable] && NOT ISBLANK(CurrentYear) && NOT ISBLANK(LastYear), (CurrentYear - LastYear) * 100)
+		lineageTag: 6c10d3a4-4850-472a-9668-debf633d823e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Days above 92% YOY Variance' =
+			
+			
+			VAR LastYear = CALCULATE([Days Above 92% Occupancy],SAMEPERIODLASTYEAR(dim_date[Date]))
+			VAR CurrentYear = [Days Above 92% Occupancy]
+			
+			RETURN
+			    IF(
+			        [Period Comparable] && NOT ISBLANK(CurrentYear) && NOT ISBLANK(LastYear),
+			        DIVIDE(CurrentYear - LastYear, LastYear)
+			    )
+		lineageTag: 0f142201-4dba-477f-aa75-09f022cdc795
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Bed Turnover Rate Variance YoY(pp)' =
+			
+			
+			VAR CurrentYear = [Bed Turnover Rate]
+			VAR LastYear = CALCULATE([Bed Turnover Rate], SAMEPERIODLASTYEAR(dim_date[Date]))
+			
+			RETURN
+			    IF([Period Comparable] && NOT ISBLANK(CurrentYear) && NOT ISBLANK(LastYear), (CurrentYear - LastYear) * 100)
+		lineageTag: ec6cdfd4-4dd5-4f58-a77b-866563ef9c04
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Days Safe' =
+			
+			COUNTROWS(
+			    FILTER(
+			        VALUES( dim_date[Date] ),
+			        VAR Occ = [Bed Occupancy %]
+			        RETURN NOT ISBLANK( Occ ) && Occ <= [OccupancySafeLevel]
+			    )
+			)
+		formatString: 0
+		lineageTag: 6fdcff55-b1bd-4916-8946-4ff4e3141d66
+
+	measure 'Days Watch' =
+			
+			COUNTROWS(
+			    FILTER(
+			        VALUES( dim_date[Date] ),
+			        VAR Occ = [Bed Occupancy %]
+			        RETURN NOT ISBLANK( Occ ) && Occ > [OccupancySafeLevel] && Occ <= [OccupancyThreshold]
+			    )
+			)
+		formatString: 0
+		lineageTag: c0b0f21c-4994-4f4a-837d-72449dabb406
+
+	measure 'Days Unsafe' =
+			
+			COUNTROWS(
+			    FILTER(
+			        VALUES( dim_date[Date] ),
+			        VAR Occ = [Bed Occupancy %]
+			        RETURN NOT ISBLANK( Occ ) && Occ > [OccupancyThreshold]
+			    )
+			)
+		formatString: 0
+		lineageTag: 4fecc0db-2ad8-4652-a102-89fd16f676ed
+
+	column Dummy
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8242bfbc-465d-4b5c-ad24-bb8de47b2d2b
+		summarizeBy: sum
+		sourceColumn: Dummy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures(Bed) = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlaKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Dummy = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Dummy", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

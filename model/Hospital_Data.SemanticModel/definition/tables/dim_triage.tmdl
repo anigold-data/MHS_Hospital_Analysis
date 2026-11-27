@@ -1,0 +1,59 @@
+table dim_triage
+	lineageTag: d177290a-74f2-415c-a98e-865e3745b1e4
+
+	column TriageCategory
+		lineageTag: 2f4b3ecd-7b95-48e7-891e-01466ccf2f42
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: fact_ae_attendances[TriageCategory]
+
+		annotation SummarizationSetBy = Automatic
+
+	column TriagePriority
+		lineageTag: 52bb08cb-28b9-4d07-863b-04e7d75bcee8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [TriagePriority]
+
+		annotation SummarizationSetBy = Automatic
+
+	column TargetTimeMins
+		formatString: 0
+		lineageTag: 7c769314-9819-4abe-98e9-cf8914dd5e8f
+		summarizeBy: none
+		sourceColumn: [TargetAssessmentTimeMins]
+
+		annotation SummarizationSetBy = User
+
+	partition dim_triage = calculated
+		mode: import
+		source = ```
+				ADDCOLUMNS(
+				    DISTINCT(fact_ae_attendances[TriageCategory]), 
+				    "TriagePriority",
+				    SWITCH(
+				        [TriageCategory],
+				        "1", "Immediate resuscitation",
+				        "2", "Very urgent",
+				        "3", "Urgent",
+				        "4", "Standard",
+				        "5", "Non-urgent",
+				        "Unknown"
+				    ),
+				    "TargetAssessmentTimeMins",
+				    SWITCH(
+				    fact_ae_attendances[TriageCategory],
+				    "1", 0,
+				    "2", 10,
+				    "3", 60,
+				    "4", 120,
+				    "5", 240,
+				    BLANK()
+				)
+				)
+				
+				
+				```
+
+	annotation PBI_Id = ff42c5f4572342338ff851d50dfd920f
+

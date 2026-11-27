@@ -1,0 +1,52 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["dim_department","dim_doctor","dim_patient","fact_admissions","fact_ae_attendances","fact_bed_occupancy","fact_outpatient","fact_rtt_referrals","fact_staffing","dim_date","_Measures(A&E)","_Measures(Adm)","_Measures(Bed)","_Measures(Ref)","_Measures(Out)","_Measure(Stf)","_Measures(Fin)","_Measures(Tim)","_Measure(Targ)","_Colorcode","_CardNotes","KPI Scorecard","_ChartTitles","_PageHeaders&Footnotes"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_department
+ref table dim_doctor
+ref table dim_patient
+ref table fact_admissions
+ref table DateTableTemplate_783c96f3-2a35-42d4-b933-87271ae54124
+ref table LocalDateTable_900f0b86-0c00-4b45-befc-557691037d0b
+ref table fact_ae_attendances
+ref table fact_bed_occupancy
+ref table fact_outpatient
+ref table LocalDateTable_01267ee3-7da1-473e-a8fa-fd8d67ae5a3b
+ref table LocalDateTable_7cd14a08-629c-4be7-a16a-8ef6c57f2a2e
+ref table fact_rtt_referrals
+ref table LocalDateTable_9845d69a-6a46-4785-9b26-1f69427c4cc5
+ref table LocalDateTable_befa81d5-a070-47fd-b045-0c7eb224bbf9
+ref table fact_staffing
+ref table dim_date
+ref table _Measures(A&E)
+ref table _Measures(Adm)
+ref table LocalDateTable_50e3fe4a-d2c0-4486-9ad9-6c8adc97884c
+ref table _Measures(Bed)
+ref table _Measures(Ref)
+ref table _Measures(Out)
+ref table _Measure(Stf)
+ref table _Measures(Fin)
+ref table _Measures(Tim)
+ref table _Measure(Targ)
+ref table _Colorcode
+ref table _CardNotes
+ref table dim_triage
+ref table 'Waterfall Categories'
+ref table Scorecard
+ref table 'KPI Scorecard'
+ref table _ChartTitles
+ref table _PageHeaders&Footnotes
+
+ref cultureInfo en-GB
+

@@ -1,0 +1,85 @@
+table _PageHeaders&Footnotes
+	lineageTag: c4698072-db62-4829-ba4d-fa7680878056
+
+	measure 'Footnote Performance Summary' =
+			"Synthetic data to " & [Data Up To] & ". "
+			& "Targets: A&E 4-hour " & FORMAT( [4-HourTarget], "0%" ) & " (interim), bed occupancy safe level "
+			& FORMAT( [OccupancySafeLevel], "0%" ) & ", 18-week RTT " & FORMAT( [RTTInterimTarget], "0%" )
+			& " (interim; standard " & FORMAT( [RTTStandardTarget], "0%" ) & "). "
+			& "Margin covers inpatient activity only; pay cost is part of total cost. Comparisons are with the same period last year."
+		lineageTag: cfb9761e-7e55-4dd5-830d-375b497f7320
+
+	measure 'Footnote Urgent Care' =
+			
+			"Synthetic data. A&E is reported trust-wide, not by department. "
+			& "4-hour performance = attendances of 240 minutes or less ÷ all attendances (standard "
+			& FORMAT( [4-HourStandard], "0%" ) & ", interim target " & FORMAT( [4-HourTarget], "0%" ) & "). "
+			& "Left without being seen = patients who left before assessment."
+		lineageTag: e06725fe-0f67-4e2f-a1bc-bec2eb0b76a1
+
+	measure 'Footnote Capacity Flow' =
+			
+			"Synthetic data. Bed occupancy = occupied ÷ available beds; safe level "
+			& FORMAT( [OccupancySafeLevel], "0%" ) & ", limit " & FORMAT( [OccupancyThreshold], "0%" )
+			& ". Delayed discharge = patients ready to leave ÷ occupied beds. "
+			& "Admissions are included to " & [Data Up To] & "; later discharges are not."
+		lineageTag: 6b4b57ef-d9b2-4aa9-9368-6cdd3ca24895
+
+	measure 'Footnote Workforce Finance' =
+			
+			"Synthetic data. FTE is a monthly snapshot (averaged). "
+			& "Pay cost is part of total cost, not additional. Emergency Medicine is excluded from pay-share ratios. "
+			& "Agency spend is estimated at an assumed hourly rate. "
+			& "Finance covers inpatient activity only."
+		lineageTag: ef2a6c8a-db74-44e4-bc25-0b1e66344097
+
+	measure 'Footnote Equity Quality' =
+			
+			"Synthetic data. Mortality and readmission rates are unadjusted for case mix. "
+			& "Satisfaction is voluntary (" & FORMAT( [Response Rate %], "0%" ) & " responded); "
+			& "results from fewer than 30 responses are hidden. "
+			& "DNA gap compares IMD deciles 1 to 3 (most deprived) with 8 to 10. "
+		lineageTag: 92554621-0802-4d90-9144-dd6b8f297262
+
+	measure 'Data Up To' =
+			
+			FORMAT( CALCULATE( MAX( fact_admissions[AdmissionDate] ), ALL( fact_admissions ) ), "d mmm yyyy" )
+		lineageTag: cd27aeba-6453-4aed-9319-4274c005575f
+
+	measure 'Header Performance Summary' = "Performance Summary | " & [Period Label]
+		lineageTag: d682a6bd-6238-41ba-825a-1b663ed6012e
+
+	measure 'Header Urgent Care' = "Urgent & Emergency Care | " & [Period Label]
+		lineageTag: 5dfd70e1-82e0-447b-b32b-81ae968161b4
+
+	measure 'Header Capacity Flow' = "Acute Capacity and Flow | " & [Period Label]
+		lineageTag: 355ddb54-539b-46e8-ae59-1c2a5c999870
+
+	measure 'Header Workforce Finance' = "Workforce and Finance | " & [Period Label]
+		lineageTag: f1e497dc-a2a7-4368-939b-19f74ef62a8e
+
+	measure 'Header Equity Quality' = "Equity and Quality | " & [Period Label]
+		lineageTag: 763a6131-5015-4095-80f6-1ec62b0f803d
+
+	column Dummy
+		dataType: string
+		isHidden
+		lineageTag: d3c93278-6bcb-4a6d-b536-f52422239eb2
+		summarizeBy: none
+		sourceColumn: Dummy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _PageHeaders&Footnotes = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Dummy = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Dummy", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

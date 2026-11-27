@@ -1,0 +1,520 @@
+table _Colorcode
+	lineageTag: 671db897-2ca4-4a05-9ed7-5d7c38ba3814
+
+	measure 'RAG Color 4-Hour' =
+			
+			SWITCH(
+			    [RAG 4-Hour],
+			    "Green", "#228B22",
+			    "Amber", "#FFBF00",
+			    "Red",   "#D22B2B",
+			    BLANK()
+			)
+		lineageTag: 7e19a822-3328-4c61-832a-c760c32e5009
+
+	measure 'RAG Color Occupancy' =
+			
+			SWITCH(
+			    [RAG Occupancy],
+			    "Green", "#228B22",
+			    "Amber", "#FFBF00",
+			    "Red",   "#D22B2B",
+			    BLANK()
+			)
+		lineageTag: db1b581c-d0e0-4b8b-9df7-6e6f1a4f57e6
+
+	measure 'RAG Color RTT' =
+			
+			SWITCH(
+			    [RAG RTT],
+			    "Green", "#228B22",
+			    "Amber", "#FFBF00",
+			    "Red",   "#D22B2B",
+			    BLANK()
+			)
+		lineageTag: d4782222-d01a-4d0e-ba57-de1f0f994cd4
+
+	measure 'RGB Color Vacancy Variance' = ```
+			
+			SWITCH(
+			    [RAG Vacancy YOY Variance],
+			    "Green", "#228B22",
+			    "Red", "#D22B2B",
+			    "Black", "#36454F",
+			    BLANK()
+			)
+			
+			```
+		lineageTag: e6be2e2f-293c-4b5e-a60a-d44f05ba184f
+
+	measure 'RG Color 12-Hour Breaches' =
+			
+			SWITCH(
+			    [RG 12-Hour Breach],
+			    "Green", "#228B22",
+			    "Red",   "#D22B2B",
+			    BLANK()
+			)
+		lineageTag: 520f19c9-721a-41ac-ae58-82f0c38397a2
+
+	measure 'RG Color 12-Hour YoY Breaches' =
+			
+			SWITCH(
+			    [RG 12-Hour YoY Breach],
+			    "Green", "#228B22",
+			    "Red",   "#D22B2B",
+			    BLANK()
+			)
+		lineageTag: d10e2172-3e72-4f74-bd63-053e6adc7a6e
+
+	measure 'RG Color Doctor Waiting Time' =
+			
+			VAR TargetMins =
+			    SELECTEDVALUE(dim_triage[TargetTimeMins])
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    ISBLANK([Avg. Mins to Doctor]), BLANK(),
+			    ISBLANK(TargetMins), BLANK(),
+			    [Avg. Mins to Doctor] > TargetMins, "#D22B2B",
+			    "#228B22"
+			)
+		lineageTag: 1025c65b-c3a5-4b7b-a1ed-82a60208846d
+
+	measure 'RAG Triage Colour' = ```
+			
+			VAR Categories =
+			    SELECTEDVALUE(dim_triage[TriageCategory])
+			RETURN
+			    SWITCH(
+			        Categories,
+			        "1", "#DC2626",  -- Red
+			        "2", "#F59E0B",  -- Amber
+			        "3", "#FACC15",  -- Yellow
+			        "4", "#16A34A",  -- Green
+			        "5", "#3B82F6",  -- Blue
+			        "#A1A1AA"
+			    )
+			
+			```
+		lineageTag: 3522fb72-b540-4cd2-8ca9-67d2add02118
+
+	measure 'RAG Department Colour' =
+			
+			VAR Departments =
+			    SELECTEDVALUE(dim_department[DepartmentName])
+			RETURN
+			    SWITCH(
+			        Departments,
+			        "Emergency Medicine", "#E45756",
+			        "General Medicine",   "#3478B9",
+			        "Cardiology",         "#C44569",
+			        "Respiratory",        "#20A39E",
+			        "Orthopaedics",       "#8B6BB1",
+			        "General Surgery",    "#E58E26",
+			        "Paediatrics",        "#E6B93F",
+			        "Maternity",          "#D77FA1",
+			        "Oncology",           "#52796F",
+			        "Mental Health",      "#6574A8",
+			        "#A1A1AA"
+			    )
+		lineageTag: c2bf224d-322f-4bbb-87c7-2619964063cf
+
+	measure 'RGB Color Vacancy Rate' =
+			
+			SWITCH (
+			    [RG Vacancy Rate %],
+			    "Green", "#228B22",
+			    "Amber", "#F59E0B",
+			    "Red",   "#D22B2B",
+			    BLANK ()
+			)
+		lineageTag: 4e9981e0-8238-4891-b8f4-ddef596c46e3
+
+	measure 'RGB Color Staff Turnover' =
+			
+			VAR T = [Staff Turnover %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( T ), BLANK (),
+			        T <= 0.12, "#228B22",
+			        T <= 0.15, "#F59E0B",
+			        "#D22B2B"
+			    )
+		lineageTag: ce5f6c90-ebff-45d7-a69b-ee92413bb6a2
+
+	measure 'RGB Color Staff YoY Turnover' =
+			
+			VAR Pts = [Staff Turnover Rate YOY Variance]
+			RETURN
+			    IF( ISBLANK( Pts ), BLANK(),
+			        IF( Pts < 0, "#00B050", IF( Pts > 0, "#C00000", "#7F7F7F" ) ) )
+		lineageTag: b12d0108-4428-4f90-90e2-1f72c0db786a
+
+	measure 'RGB Color Avg Sickness Rate YoY' =
+			
+			SWITCH(
+			    TRUE(),
+			    ISBLANK([Avg Sickness Rate YOY pts]), BLANK(),
+			    [Avg Sickness Rate YOY pts] <= 0.00, "#228B22",
+			    [Avg Sickness Rate YOY pts] > 0.00, "#D22B2B",
+			    "#36454F"
+			)
+		lineageTag: 4f486af1-c5a5-4c62-8285-25fcacd33dac
+
+	measure 'RAG Color Avg Sickness Rate' =
+			
+			VAR S = [Avg Sickness Rate %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( S ), BLANK (),
+			        S <= 3, "#228B22",
+			        S <= 5, "#F59E0B",
+			        "#D22B2B"
+			    )
+		lineageTag: cb6e0d4d-4af0-46aa-a3c9-65c62ac4a677
+
+	measure 'RG Color Admissions YOY' =
+			
+			VAR Change = [Admissions YOY Variance]
+			RETURN
+			    IF(
+			        ISBLANK( Change ), BLANK(),
+			        IF( Change > 0, "#1F3864",
+			            IF( Change < 0, "#7F7F7F", "#4A5568" ) )
+			    )
+		lineageTag: bb09e21c-ddbe-440e-ae2e-64bf44c911cf
+
+	measure 'RGB Color Readmission Funnel' =
+			
+			VAR z = [Readmission Funnel Z]
+			RETURN
+			    IF( ISBLANK( z ), BLANK(),
+			        IF( ABS( z ) >= 3.09, "#C00000",
+			            IF( ABS( z ) >= 1.96, "#FFC000", "#1F3864" ) ) )
+		lineageTag: 336aa3c2-cb53-45e6-a95f-294b2be15631
+
+	measure 'RGC Color Scorecard' =
+			
+			SWITCH(
+			    [Scorecard Status],
+			    "Green",  "#00B050",
+			    "Better", "#00B050",
+			    "Amber",  "#FFC000",
+			    "Red",    "#C00000",
+			    "Worse",  "#C00000",
+			    "Similar", "#7F7F7F",
+			    BLANK()
+			)
+		lineageTag: 1e24dbff-2d4a-4128-b227-8f64ca53cf6c
+
+	measure 'RG Color Attendances YOY' =
+			
+			VAR Change = [A&E Attendances YoY Rate]
+			RETURN
+			    IF(
+			        ISBLANK( Change ), BLANK(),
+			        IF( Change > 0, "#1F3864",
+			            IF( Change < 0, "#7F7F7F", "#4A5568" ) )
+			    )
+		lineageTag: 97d2ed5f-b15a-47c5-80c4-cb4baba2c20d
+
+	measure 'RGB Color Avg Mins Doctor Rate YoY' =
+			
+			SWITCH(
+			    TRUE(),
+			    ISBLANK([Avg Mins to Doc YOY Variance]), BLANK(),
+			    [Avg Mins to Doc YOY Variance] <= 0.00, "#228B22",
+			    [Avg Mins to Doc YOY Variance] > 0.00, "#D22B2B",
+			    "#36454F"
+			)
+		lineageTag: e5068963-3b48-4741-a4b0-aed5cc069d3b
+
+	measure 'RG Color Days Above 92% YOY' = ```
+			
+			VAR Change = [Days above 92% YOY Variance]
+			RETURN
+			    IF(
+			        ISBLANK( Change ), BLANK(),
+			        IF( Change > 0, "#D22B2B",
+			            IF( Change < 0,"#228B22", "#7F7F7F" ) )
+			    )
+			
+			
+			```
+		lineageTag: 934b562b-575e-4390-a27f-44e9021829e6
+
+	measure 'RG Color Days Above 92% Occupancy' = ```
+			
+			VAR Change = [Days Above 92% Occupancy]
+			RETURN
+			    IF(
+			        ISBLANK( Change ), BLANK(),
+			        IF( Change > 0, "#D22B2B",
+			            IF( Change < 0,"#228B22", "#7F7F7F" ) )
+			    )
+			
+			
+			```
+		lineageTag: d1d3c7bf-ee26-4273-87b4-159124a0d4a8
+
+	measure 'RG Color Staff Incidents YoY' = ```
+			
+			VAR Change = [Staff Incidents YOY Variance]
+			RETURN
+			    IF(
+			        ISBLANK( Change ), BLANK(),
+			        IF( Change > 0, "#D22B2B",
+			            IF( Change < 0,"#228B22", "#7F7F7F" ) )
+			    )
+			
+			```
+		lineageTag: 414361f6-fa6d-4991-bed4-f3a15777dd00
+
+	measure 'RG Color InPatient Income Margin YOY' =
+			
+			VAR Change = [InPatient Income Margin Rate YOY pts]
+			RETURN
+			    IF(
+			        ISBLANK( Change ), BLANK(),
+			        IF( Change > 0, "#228B22",
+			            IF( Change < 0, "#D22B2B", "#7F7F7F" ) )
+			    )
+		lineageTag: af95b0c5-1e75-4ad2-a378-92852f8c0788
+
+	measure 'RG Color DNA Rate YOY' =
+			
+			VAR Change = [DNA Rate YOY pp]
+			VAR Tolerance = 0.2
+			RETURN
+			    IF(
+			        ISBLANK( Change ), BLANK(),
+			        IF( ABS( Change ) < Tolerance, "#7F7F7F",
+			            IF( Change > 0, "#D22B2B", "#228B22" ) )
+			    )
+		lineageTag: 5a79fbb4-2fd7-4c33-ba6a-d1679ff750eb
+
+	measure 'RG Color DNA Gap YOY' =
+			
+			VAR Change = [DNA Gap YOY pts]
+			VAR Tolerance = 0.2
+			RETURN
+			    IF(
+			        ISBLANK( Change ), BLANK(),
+			        IF( ABS( Change ) < Tolerance, "#7F7F7F",
+			            IF( Change > 0, "#D22B2B", "#228B22" ) )
+			    )
+		lineageTag: c6198455-ef6f-4cb8-b7e1-03bd21b96c9f
+
+	measure 'RG Color Response Rate YOY' =
+			
+			VAR Change = [Response Rate YOY pp]
+			VAR Tolerance = 0.2
+			RETURN
+			    IF(
+			        ISBLANK( Change ), BLANK(),
+			        IF( ABS( Change ) < Tolerance, "#7F7F7F",
+			            IF( Change > 0, "#228B22", "#D22B2B" ) )
+			    )
+		lineageTag: aa58da0d-7123-43db-916d-f0a7eddeade2
+
+	measure 'RG Color Satisfied YOY' =
+			
+			VAR Change = [% Satisfied YOY pp]
+			VAR Tolerance = 0.2
+			RETURN
+			    IF(
+			        ISBLANK( Change ), BLANK(),
+			        IF( ABS( Change ) < Tolerance, "#7F7F7F",
+			            IF( Change > 0, "#228B22", "#D22B2B" ) )
+			    )
+		lineageTag: 517fcc2a-c5b4-49bf-bfdf-09663ae72891
+
+	measure 'RG Color Mortality YOY' =
+			
+			VAR Change = [Mortality Rate YOY pp]
+			VAR Tolerance = 0.1
+			RETURN
+			    IF(
+			        ISBLANK( Change ), BLANK(),
+			        IF( ABS( Change ) < Tolerance, "#7F7F7F",
+			            IF( Change > 0, "#D22B2B", "#228B22" ) )
+			    )
+		lineageTag: 4fae5145-2a79-4fa2-82dd-58d3fc918670
+
+	measure 'RG Color Readmission YOY' =
+			
+			VAR Change = [Readmission Rate YOY pp]
+			VAR Tolerance = 0.2
+			RETURN
+			    IF(
+			        ISBLANK( Change ), BLANK(),
+			        IF( ABS( Change ) < Tolerance, "#7F7F7F",
+			            IF( Change > 0, "#D22B2B", "#228B22" ) )
+			    )
+		lineageTag: 0e21fc93-f649-4811-84a0-b5441c5686e1
+
+	measure 'RG Color DNA Rate Callout' =
+			
+			
+			VAR DNARateTarget = 0.08
+			VAR DNARateAmberLimit = 0.10
+			VAR V = [DNA Rate %]
+			RETURN
+			    IF(
+			        ISBLANK( V ), BLANK(),
+			        IF( V <= DNARateTarget, "#228B22",
+			            IF( V <= DNARateAmberLimit, "#C77700", "#D22B2B" ) )
+			    )
+		lineageTag: 0e76fc3b-aff6-49fe-839a-867a82f430d5
+
+	measure 'RG Color DNA Gap Callout' =
+			
+			VAR DNAGapTarget = 2
+			VAR DNAGapAmberLimit = 4
+			VAR V = [DNA Gap (pts)]
+			RETURN
+			    IF(
+			        ISBLANK( V ), BLANK(),
+			        IF( V <= DNAGapTarget, "#228B22",
+			            IF( V <= DNAGapAmberLimit, "#C77700", "#D22B2B" ) )
+			    )
+		lineageTag: ce7f9d4e-bd52-4f98-bd7d-a14bcf6afe69
+
+	measure 'RG Color Response Rate Callout' =
+			
+			
+			VAR ResponseRateTarget = 0.40
+			VAR ResponseRateAmberLimit = 0.25
+			VAR V = [Response Rate %]
+			RETURN
+			    IF(
+			        ISBLANK( V ), BLANK(),
+			        IF( V >= ResponseRateTarget, "#228B22",
+			            IF( V >= ResponseRateAmberLimit, "#C77700", "#D22B2B" ) )
+			    )
+		lineageTag: 653ade3b-7fc6-4462-bbf4-5cf91f46663d
+
+	measure 'RG Color Satisfied Callout' =
+			
+			VAR SatisfiedTarget = 0.80
+			VAR SatisfiedAmberLimit = 0.70
+			VAR V = [% Satisfied (4-5)]
+			RETURN
+			    IF(
+			        ISBLANK( V ), BLANK(),
+			        IF( V >= SatisfiedTarget, "#228B22",
+			            IF( V >= SatisfiedAmberLimit, "#C77700", "#D22B2B" ) )
+			    )
+		lineageTag: 4835d409-5d35-4fc3-b6b9-9bdf13ec4557
+
+	measure 'RGB Color AgeBand' =
+			
+			SWITCH(
+			    SELECTEDVALUE( dim_patient[AgeBand] ),
+			    "0-17",  "#C6DBEF",
+			    "18-34", "#9ECAE1",
+			    "35-49", "#6BAED6",
+			    "50-64", "#3182BD",
+			    "65-79", "#08519C",
+			    "80+",   "#08306B",
+			    BLANK()
+			)
+		lineageTag: 53b762c3-9e09-4364-ba16-18a253e764c4
+
+	measure 'RGB Color IMD Decile' =
+			
+			VAR D = SELECTEDVALUE( dim_patient[IMDDecile] )
+			RETURN
+			    IF(
+			        ISBLANK( D ), BLANK(),
+			        IF( D <= 3, "#1F3864",
+			            IF( D >= 8, "#2A9D8F", "#8392AB" ) )
+			    )
+		lineageTag: bd627a8b-71ea-4725-9d4f-e74403eb3a15
+
+	measure 'RGB Color Diagnosis Readmission' =
+			
+			VAR R = [30-Day Readmission Rate %]
+			VAR T =
+			    CALCULATE(
+			        [30-Day Readmission Rate %],
+			        REMOVEFILTERS( fact_admissions[DiagnosisGroup] )
+			    )
+			RETURN
+			    IF( ISBLANK( R ), BLANK(),
+			        IF( R > T, "#1F3864", "#8392AB" ) )
+		lineageTag: 30c3bee7-dae0-425a-8ff1-eb8e57fcfa7b
+
+	measure 'RG Color Inpatient Margin Callout' =
+			
+			VAR MarginAmberLimit = -0.05
+			VAR V = [Inpatient Margin %]
+			RETURN
+			    IF(
+			        ISBLANK( V ), BLANK(),
+			        IF( V >= 0, "#228B22",
+			            IF( V >= MarginAmberLimit, "#C77700", "#D22B2B" ) )
+			    )
+		lineageTag: 317c8f28-e5a4-4750-8da7-a4370ebdf318
+
+	measure 'RG Color Surplus Deficit Callout' =
+			
+			VAR M = [Inpatient Margin %]
+			VAR MarginAmberLimit = -0.05
+			RETURN
+			    IF(
+			        ISBLANK( M ), BLANK(),
+			        IF( M >= 0, "#228B22",
+			            IF( M >= MarginAmberLimit, "#C77700", "#D22B2B" ) )
+			    )
+		lineageTag: d54cd5fe-57f5-4fdc-a569-9ee491c14026
+
+	measure 'RG Color Staff Incidents Callout' =
+			
+			VAR StaffIncidentRate = DIVIDE( [Staff Incidents], SUM( fact_staffing[ActualFTE] ) ) * 100
+			VAR V = StaffIncidentRate
+			VAR StaffIncidentTarget = 1.5
+			VAR StaffIncidentAmberLimit = 2.0
+			RETURN
+			    IF(
+			        ISBLANK( V ), BLANK(),
+			        IF( V <= StaffIncidentTarget, "#228B22",
+			            IF( V <= StaffIncidentAmberLimit, "#C77700", "#D22B2B" ) )
+			    )
+		lineageTag: 2a5037b0-984d-412d-b9ff-113ac8480d0e
+
+	measure 'RG Color Emergency Admission %' =
+			
+			VAR Change = [Emergency Admission YOY Variance]
+			RETURN
+			    IF (
+			        ISBLANK ( Change ), BLANK (),
+			        IF ( Change > 0, "#1F3864", IF ( Change < 0, "#7F7F7F", "#4A5568" ) )
+			    )
+		lineageTag: cf08b089-562c-4eb0-996c-9aaefc217526
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 516e1230-bf80-411b-891b-6737b198ef2a
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Colorcode = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

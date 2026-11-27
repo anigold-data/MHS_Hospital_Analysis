@@ -1,0 +1,51 @@
+table dim_doctor
+	lineageTag: bed9b1aa-273d-4375-ac6d-6972b49db7d3
+
+	column DoctorID
+		dataType: int64
+		formatString: 0
+		lineageTag: 1f38c6e2-eb61-4f10-bcc4-690c077f3158
+		summarizeBy: count
+		sourceColumn: DoctorID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DepartmentID
+		dataType: int64
+		formatString: 0
+		lineageTag: 176f5098-6ad0-4149-8299-8300ce1bbad4
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grade
+		dataType: string
+		lineageTag: a7fef424-977d-416d-930e-ad4a01890fae
+		summarizeBy: none
+		sourceColumn: Grade
+
+		annotation SummarizationSetBy = Automatic
+
+	column DoctorName
+		dataType: string
+		lineageTag: ad1534d5-2c6b-4519-bdc8-85f48755f7b5
+		summarizeBy: none
+		sourceColumn: DoctorName
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_doctor = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\adeda\OneDrive\Desktop\MHS_Hospital_Analysis\data\dim_doctor.csv"),[Delimiter=",", Columns=4, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"DoctorID", Int64.Type}, {"DepartmentID", Int64.Type}, {"Grade", type text}, {"DoctorName", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,105 @@
+relationship 7539af9b-e9c5-4faa-ac1a-6c3888f38770
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_admissions.DischargeDate
+	toColumn: LocalDateTable_900f0b86-0c00-4b45-befc-557691037d0b.Date
+
+relationship 77c4d840-aa9a-482a-bff1-3261f8309b1a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_outpatient.AppointmentDate
+	toColumn: LocalDateTable_01267ee3-7da1-473e-a8fa-fd8d67ae5a3b.Date
+
+relationship 2197c025-8328-41c4-8853-3c8bbe8982a7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_outpatient.ReferralDate
+	toColumn: LocalDateTable_7cd14a08-629c-4be7-a16a-8ef6c57f2a2e.Date
+
+relationship 6cbc5ea4-1415-4ad0-b17a-6be7a00e086f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_rtt_referrals.ReferralDate
+	toColumn: LocalDateTable_9845d69a-6a46-4785-9b26-1f69427c4cc5.Date
+
+relationship 975393c9-9122-4a34-80c2-9de2da82207a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_rtt_referrals.TreatmentDate
+	toColumn: LocalDateTable_befa81d5-a070-47fd-b045-0c7eb224bbf9.Date
+
+relationship AutoDetected_82b9108d-3d7e-4187-a630-bab6e17135f1
+	fromColumn: dim_doctor.DepartmentID
+	toColumn: dim_department.DepartmentID
+
+relationship AutoDetected_91a5d953-9435-4dca-880d-a8bf35882cfd
+	fromColumn: fact_admissions.DepartmentID
+	toColumn: dim_department.DepartmentID
+
+relationship AutoDetected_71995aae-6252-4a4c-8159-b017505f59e8
+	fromColumn: fact_bed_occupancy.DepartmentID
+	toColumn: dim_department.DepartmentID
+
+relationship AutoDetected_8f52549e-b992-4b0f-93e1-7b953b9764e2
+	fromColumn: fact_staffing.DepartmentID
+	toColumn: dim_department.DepartmentID
+
+relationship AutoDetected_6806586b-9c9e-4c72-962f-85bdd8340f92
+	isActive: false
+	fromColumn: fact_admissions.DoctorID
+	toColumn: dim_doctor.DoctorID
+
+relationship AutoDetected_4e12de9a-8495-4695-8af9-9fce9870ca43
+	fromColumn: fact_admissions.PatientID
+	toColumn: dim_patient.PatientID
+
+relationship AutoDetected_7ba9795c-ea43-4d7a-b50e-293b3b23ff82
+	fromColumn: fact_ae_attendances.PatientID
+	toColumn: dim_patient.PatientID
+
+relationship AutoDetected_5540f8d3-b4bf-4d51-b269-2c45dc631c35
+	fromColumn: fact_outpatient.PatientID
+	toColumn: dim_patient.PatientID
+
+relationship AutoDetected_ba63fe01-2a78-4b1e-aa56-b61a5b0f8a21
+	fromColumn: fact_rtt_referrals.PatientID
+	toColumn: dim_patient.PatientID
+
+relationship AutoDetected_94d23103-ad90-4a4d-bfa2-7a7adb610344
+	fromColumn: fact_bed_occupancy.DateKey
+	toColumn: dim_date.DateKey
+
+relationship f4af6b18-5142-a672-2a0f-f8f81d0813ae
+	fromColumn: fact_ae_attendances.ArrivalDateKey
+	toColumn: dim_date.DateKey
+
+relationship 6d655aac-8f34-4764-be3b-6c15d8646805
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_admissions.AdmissionDate
+	toColumn: LocalDateTable_50e3fe4a-d2c0-4486-9ad9-6c8adc97884c.Date
+
+relationship 70f6c4f4-6460-6612-3020-6fcdeb811958
+	fromColumn: fact_admissions.AdmissionDateKey
+	toColumn: dim_date.DateKey
+
+relationship b9fd0139-947e-5741-6ccb-1d443e28a961
+	isActive: false
+	fromColumn: fact_admissions.DischargeDateKey
+	toColumn: dim_date.DateKey
+
+relationship ca73f9ba-20eb-7fb8-2941-ba96d8efd0dc
+	fromColumn: fact_rtt_referrals.ReferralDateKey
+	toColumn: dim_date.DateKey
+
+relationship 7520f8ce-5fe1-2e6b-bfeb-871cbab1aaf9
+	fromColumn: fact_outpatient.AppointmentDateKey
+	toColumn: dim_date.DateKey
+
+relationship d8eff2da-d2d9-31fe-a2f8-0a613efe97dd
+	isActive: false
+	fromColumn: fact_rtt_referrals.TreatmentDateKey
+	toColumn: dim_date.DateKey
+
+relationship 26daa191-aa1d-05d3-b08e-7df626a6334e
+	fromColumn: fact_staffing.MonthStart
+	toColumn: dim_date.Date
+
+relationship 6ff1ccc7-d7ca-9b84-3663-05160c858bbd
+	fromColumn: fact_ae_attendances.TriageCategory
+	toColumn: dim_triage.TriageCategory
+

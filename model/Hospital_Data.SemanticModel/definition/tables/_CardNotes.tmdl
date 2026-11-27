@@ -1,0 +1,365 @@
+table _CardNotes
+	isHidden
+	lineageTag: e8d792a2-c7ae-4a94-b23c-f6b4696db2e8
+
+	measure 'Note 4-Hour' =
+			
+			IF(
+			    ISBLANK([RAG 4-Hour]) || ISBLANK([4-HourTarget]),
+			    BLANK(),
+			    SWITCH(
+			        [RAG 4-Hour],
+			        "Red", "Below threshold",
+			        "Amber", "Below threshold",
+			        "Green", "Achieved",
+			        BLANK()
+			    )
+			    & ": vs " & FORMAT([4-HourTarget], "0%") & " target"
+			)
+		lineageTag: 65dc2cb3-ca7a-4057-86d0-5b8f66f2a2f7
+
+	measure 'Note Occupancy' =
+			
+			VAR Stat =
+			    SWITCH(
+			        [RAG Occupancy],
+			        "Red",   "Above " & FORMAT( [OccupancyThreshold], "0%" ) & " limit",
+			        "Amber", "Above " & FORMAT( [OccupancySafeLevel], "0%" ) & " safe level",
+			        "Green", "Within safe level",
+			        BLANK()
+			    )
+			VAR Pp = [Bed Occupancy Variance Year(pp)]
+			VAR Change =
+			    IF(
+			        ISBLANK( Pp ),
+			        "select a year to compare",
+			        FORMAT( Pp, "+0.0;-0.0;0.0" ) & " pp vs last year"
+			    )
+			RETURN
+			    IF( ISBLANK( Stat ), "No data", Stat & ": " & Change )
+		lineageTag: 611fda5d-2749-40a6-8271-dbb9f3086d06
+
+	measure 'Note DNA YOY' =
+			
+			
+			VAR Change = ( [DNA Rate %] - CALCULATE( [DNA Rate %], SAMEPERIODLASTYEAR( dim_date[Date] ) ) ) * 100
+			
+			RETURN
+			    IF(ISBLANK(Change), "Select a year to compare", FORMAT(change, "+0.0;-0.0") & "pts vs last year")
+		lineageTag: e180e5e6-3c39-431c-8feb-3c4fbd664001
+
+	measure 'Note 18-Week RTT' =
+			
+			IF(
+			    ISBLANK([RAG RTT]) || ISBLANK([RTTInterimTarget]),
+			    BLANK(),
+			    SWITCH(
+			        [RAG RTT],
+			        "Red", "Below target",
+			        "Amber", "Above target, below standard",
+			        "Green", "Standard Achieved",
+			        BLANK()
+			    )
+			    & ": vs " & FORMAT([RTTInterimTarget], "0%") & " Interim target"
+			)
+		lineageTag: 78ea1934-dccf-428a-ab44-1aa544c85740
+
+	measure 'Status Bed Occupancy' = ```
+			
+			VAR Occ = [Bed Occupancy %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Occ ), BLANK (),
+			        Occ <= [OccupancySafeLevel], "Within safe benchmark",
+			        Occ <= [OccupancyThreshold], "Above safe threshold",
+			        "Critical occupancy"
+			    )
+			
+			
+			```
+		lineageTag: bec03e8f-2709-4158-b7ab-db73f15be135
+
+	measure 'Reference Bed Occupancy Target' = "Target: ≤ " & FORMAT([OccupancySafeLevel], "0.0%")
+		lineageTag: 248fb99a-9713-41c3-83a3-5f12869ee42c
+
+	measure 'Note Occupancy Compare' = ```
+			
+			FORMAT([Occupied Beds], "#,0") & " out of " & FORMAT([Available Beds], "#,0") & " beds occupied" 
+			```
+		lineageTag: 935cb14f-e49c-49f9-84b2-28c8ec5449d7
+
+	measure 'Reference 4-hour A&E Target' = "Target: >= " & FORMAT([4-HourTarget], "0.0%")
+		lineageTag: 804c8d92-47b9-4859-9cb2-df7b732b3e9b
+
+	measure 'Note Vacancy Rate Variance' =
+			
+			
+			VAR Pts = [Vacancy Rate YOY pts]
+			RETURN
+			    IF( ISBLANK( Pts ), "Select a year to compare",
+			        FORMAT( Pts, "+0.0;-0.0;0.0" ) & " pts vs last year" )
+		lineageTag: d2f0a739-2051-4651-a4d7-9a278b928bad
+
+	measure 'Note Admissions YOY Rate Variance' =
+			
+			VAR Change = [Admissions YOY Variance]
+			RETURN
+			    IF(
+			        ISBLANK( Change ), "Select a year to compare",
+			        FORMAT( Change, "+0.0%;-0.0%;0.0%" ) & " vs last year"
+			    )
+		lineageTag: 6a64b611-c120-4394-8edc-70134ac2cb29
+
+	measure 'Note A&E YoY Rate Variance' =
+			
+			IF(ISBLANK([A&E Attendances YoY Rate]), "Select a year to compare",
+			FORMAT([A&E Attendances YoY Rate], "+0.0%; -0.0%; 0.0%") & "vs last year" )
+		lineageTag: 79dc4b4e-bb43-419e-9b86-58eac9164958
+
+	measure 'Note Critical 12-Hour Breaches' =
+			
+			[Critical 12-Hour Breaches] & " Critical Alerts"
+		lineageTag: fae75c8e-756f-4bc1-89ee-4180bdf57d39
+
+	measure 'Note LWBS Compare' = ```
+			
+			FORMAT([LWBS Count], "#,0") & " out of " & FORMAT([Total A&E Attendances], "#,0") & " were not seen" 
+			```
+		lineageTag: 057bc9d0-0442-4c4e-a5f5-38e7e4892663
+
+	measure 'Note 12-Hour Breach YoY' =
+			
+			IF(ISBLANK([12-Hour Breaches YoY]), "Select a year to compare",
+			FORMAT([12-Hour Breaches YoY], "+0.0%; -0.0%; 0.0%") & " vs last year" )
+		lineageTag: 0f111120-a3f6-48b2-acad-50e361c92e0f
+
+	measure 'Note A&E Admission Conversion Compare' = ```
+			
+			FORMAT(CALCULATE([Total A&E Attendances], fact_ae_attendances[Outcome] = "Admitted"), "#,0") & " out of " & FORMAT([Total A&E Attendances], "#,0") & " were admitted" 
+			```
+		lineageTag: 7e58465f-52dc-42fe-84a4-4040715f4415
+
+	measure 'Note Staff Turnover Rate Variance' =
+			
+			
+			VAR Pts = [Staff Turnover Rate YOY Variance]
+			RETURN
+			    IF(
+			        ISBLANK( Pts ), "Select a year to compare",
+			        FORMAT( Pts, "+0.0;-0.0;0.0" ) & " pts"
+			            & IF( Pts < 0, " better", IF( Pts > 0, " worse", "" ) )
+			            & " vs last year"
+			    )
+		lineageTag: fc0533b1-dd26-41dd-9df4-5a44321552b5
+
+	measure 'Note Avg Sickness YoY Rate' =
+			
+			
+			VAR Change = [Avg Sickness Rate YOY pts]
+			RETURN
+			    IF( ISBLANK( Change ), "Select a year to compare",
+			        FORMAT( Change, "+0.0;-0.0;0.0" ) & " pts vs last year" )
+		lineageTag: 34bfb36e-3723-4f20-9c36-a02b39ec0a9e
+
+	measure 'Note Surplus/Deficit YOY Rate' =
+			
+			VAR Change = [Surplus/Deficit Variance %]
+			RETURN
+			    IF(
+			        ISBLANK( Change ),
+			        "Select a year to compare",
+			        FORMAT( Change, "+0.0%;-0.0%;0.0%" ) & " vs last year"
+			    )
+		lineageTag: 9365878f-b2d1-4a9c-a625-64d6f3bf82d9
+
+	measure 'Satisfaction Gauge Subtitle' =
+			
+			FORMAT( [Satisfaction Responses], "#,##0" ) & " responses | "
+			    & FORMAT( [Response Rate %], "0%" ) & " response rate"
+		lineageTag: 27cca6f6-e6f9-49c8-81c6-4379651c3a28
+
+	measure 'Note Satisfaction Gauge' =
+			
+			VAR Score = [Avg Satisfaction]
+			VAR Maximum = [Satisfaction Scale Max]
+			RETURN
+			    IF( ISBLANK( Score ), BLANK(),
+			        FORMAT( Score, "0.0" ) & " / " & FORMAT(Maximum, "0.0") )
+		lineageTag: 8114f54a-aacc-476f-b698-0a3316c0c70f
+
+	measure 'Scorecard Subtitle' =
+			
+			VAR Yr = SELECTEDVALUE( dim_date[Year] )
+			VAR Period =
+			    IF( ISBLANK( Yr ), "All years (2022 to 2025)", "Year " & Yr )
+			VAR Comparison =
+			    IF(
+			        [Period Comparable],
+			        "compared with " & ( Yr - 1 ),
+			        "no comparison for this selection"
+			    )
+			RETURN
+			    Period & " | " & Comparison
+		lineageTag: c842a0b0-696b-4efa-bc27-55d1846ef177
+
+	measure 'Note Avg. Mins to Doc YoY Rate Variance' =
+			
+			IF(ISBLANK([Avg Mins to Doc YOY Variance]), "Select a year to compare",
+			FORMAT([Avg Mins to Doc YOY Variance], "+0.0%; -0.0%; 0.0%") & " vs last year" )
+		lineageTag: d0937529-9b58-4e25-ba00-5e27ae771f12
+
+	measure 'Note Days Above 92% YOY Rate Variance' =
+			
+			VAR Change = [Days above 92% YOY Variance]
+			RETURN
+			    IF(
+			        ISBLANK( Change ), "Select a year to compare",
+			        FORMAT( Change, "+0.0%;-0.0%;0.0%" ) & " vs last year"
+			    )
+		lineageTag: ee23325a-ff8b-489b-bbea-ba3805860298
+
+	measure 'Note Emergency Admission YoY Variance' =
+			
+			
+			VAR Pts = [Emergency Admission YOY Variance]
+			RETURN
+			    IF(
+			        ISBLANK( Pts ), "Select a year to compare",
+			        FORMAT( Pts, "+0.0;-0.0;0.0" ) & " pts" & " vs last year"
+			    )
+		lineageTag: 9d76b6f2-b00c-4fb4-be24-394fb624fd4e
+
+	measure 'Note Avg Length of Stay YoY Variance' =
+			
+			
+			VAR Change = [Avg Length of Stay YOY Variance]
+			RETURN
+			    IF(
+			        ISBLANK( Change ), "Select a year to compare",
+			        FORMAT( Change, "+0.0%;-0.0%;0.0%" ) & " vs last year"
+			    )
+		lineageTag: b017ae3d-ca07-4eea-b530-e8dc125451df
+
+	measure 'Note Bed Turnover YoY Rate' =
+			
+			
+			VAR Pts = [Bed Turnover Rate Variance YoY(pp)]
+			RETURN
+			    IF( ISBLANK( Pts ), "Select a year to compare",
+			        FORMAT( Pts, "+0.0;-0.0;0.0" ) & " pts vs last year" )
+		lineageTag: 44bbe7db-8be9-4e1b-bf5a-9ddbbc3a2a9f
+
+	measure 'Note Staff Incidents YOY Rate Variance' =
+			
+			VAR Change = [Staff Incidents YOY Variance]
+			RETURN
+			    IF(
+			        ISBLANK( Change ), "Select a year to compare",
+			        FORMAT( Change, "+0.0%;-0.0%;0.0%" ) & " vs last year"
+			    )
+		lineageTag: c371e77b-d719-46e0-9a09-3a3283ae3356
+
+	measure 'Note InPatient Income Margin YoY Rate' =
+			
+			
+			VAR Change = [InPatient Income Margin Rate YOY pts]
+			RETURN
+			    IF( ISBLANK( Change ), "Select a year to compare",
+			        FORMAT( Change, "+0.0;-0.0;0.0" ) & " pts vs last year" )
+		lineageTag: 1055918c-0b0d-4017-a119-b57f4136cc96
+
+	measure 'Note DNA Rate Compare' =
+			
+			VAR Missed =
+			    CALCULATE( COUNTROWS( fact_outpatient ), fact_outpatient[Status] = "DNA" )
+			VAR Booked = COUNTROWS( fact_outpatient )
+			RETURN
+			    IF(
+			        Booked = 0, "No appointments",
+			        FORMAT( Missed, "#,0" ) & " out of " & FORMAT( Booked, "#,0" ) & " appointments were missed"
+			    )
+		lineageTag: f1c1af37-4745-4add-9a74-b2dcd2d6ad6e
+
+	measure 'Note DNA Gap Compare' =
+			
+			VAR Most = [Most Deprived Rate]
+			VAR Least = [Least Deprived Rate]
+			RETURN
+			    IF(
+			        ISBLANK( Most ) || ISBLANK( Least ), "No comparison available",
+			        "Most deprived " & FORMAT( Most, "0.0%" ) & " vs least deprived " & FORMAT( Least, "0.0%" )
+			    )
+		lineageTag: 61251f6f-609a-477c-b744-d77b45504f2d
+
+	measure 'Note Response Rate Compare' =
+			
+			VAR Answered = [Satisfaction Responses]
+			VAR Admitted = COUNTROWS( fact_admissions )
+			RETURN
+			    IF(
+			        Admitted = 0, "No admissions",
+			        FORMAT( Answered, "#,0" ) & " out of " & FORMAT( Admitted, "#,0" ) & " patients answered the survey"
+			    )
+		lineageTag: fb42588f-5698-47e0-b438-77bbdabfb960
+
+	measure 'Note Satisfied Compare' =
+			
+			VAR Answered = [Satisfaction Responses]
+			VAR Happy = [Satisfied 4-5]
+			RETURN
+			    IF(
+			        Answered = 0, "No survey responses",
+			        FORMAT( Happy, "#,0" ) & " out of " & FORMAT( Answered, "#,0" ) & " respondents rated 4 or 5"
+			    )
+		lineageTag: 71daa38e-a2d7-46cb-8099-6dffc6ac6e62
+
+	measure 'Note Mortality Compare' =
+			
+			VAR Deaths = [Deaths]
+			VAR Admitted = COUNTROWS( fact_admissions )
+			RETURN
+			    IF(
+			        Admitted = 0, "No admissions",
+			        FORMAT( Deaths, "#,0" ) & " deaths out of " & FORMAT( Admitted, "#,0" ) & " admissions"
+			    )
+		lineageTag: 18763506-8ac2-4244-8b3c-5e4cdd39130d
+
+	measure 'Note Readmission Compare' =
+			
+			VAR Readmitted = [Readmissions]
+			VAR Admitted = [Total Admissions]
+			RETURN
+			    IF(
+			        Admitted = 0, "No admissions",
+			        FORMAT( Readmitted, "#,0" ) & " readmissions out of " & FORMAT( Admitted, "#,0" ) & " admissions"
+			    )
+		lineageTag: b78c0ace-0078-4cf7-9f8c-205223b11a0a
+
+	measure 'Reference 18-Week RTT Target' = "Target: >= " & FORMAT([RTTStandardTarget], "0.0%")
+		lineageTag: 4d24330b-28b9-4c13-94ff-56e06adb46eb
+
+	column Dummy
+		dataType: string
+		isHidden
+		lineageTag: d8c55a6d-7eb3-4624-8d60-79320d3cb6fe
+		summarizeBy: none
+		sourceColumn: Dummy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _CardNotes = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Dummy = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Dummy", type text}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+

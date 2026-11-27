@@ -1,0 +1,110 @@
+table fact_rtt_referrals
+	lineageTag: 0251936f-6ec7-4c42-a596-002325dddee0
+
+	column PathwayID
+		dataType: int64
+		formatString: 0
+		lineageTag: 97bfd8cb-2c59-44d3-b1ea-04cbfd7b09fe
+		summarizeBy: count
+		sourceColumn: PathwayID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientID
+		dataType: int64
+		formatString: 0
+		lineageTag: 3c41133d-c159-45c2-ab8b-dbc6cee20126
+		summarizeBy: none
+		sourceColumn: PatientID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Specialty
+		dataType: string
+		lineageTag: 0b510b33-3fda-475c-a4af-30078f30ecd2
+		summarizeBy: none
+		sourceColumn: Specialty
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReferralDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5fb32d85-d9d9-4366-875f-cc40dbbfad5c
+		summarizeBy: none
+		sourceColumn: ReferralDate
+
+		variation Variation
+			isDefault
+			relationship: 6cbc5ea4-1415-4ad0-b17a-6be7a00e086f
+			defaultHierarchy: LocalDateTable_9845d69a-6a46-4785-9b26-1f69427c4cc5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TreatmentDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 362b29d2-1785-4fcb-b547-1cb8a4082d0e
+		summarizeBy: none
+		sourceColumn: TreatmentDate
+
+		variation Variation
+			isDefault
+			relationship: 975393c9-9122-4a34-80c2-9de2da82207a
+			defaultHierarchy: LocalDateTable_befa81d5-a070-47fd-b045-0c7eb224bbf9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column WeeksWaiting
+		dataType: int64
+		formatString: 0
+		lineageTag: cbf8f1ea-2fb8-471f-bf46-0b15fe4da537
+		summarizeBy: sum
+		sourceColumn: WeeksWaiting
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 4d8f95e0-9064-45df-8abd-50dd9ed26a9d
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReferralDateKey
+		dataType: string
+		lineageTag: df513d95-0786-4d63-9a57-26547062ff00
+		summarizeBy: none
+		sourceColumn: ReferralDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column TreatmentDateKey
+		dataType: string
+		lineageTag: 619d427c-44d6-41a6-b748-ede85dd92d81
+		summarizeBy: none
+		sourceColumn: TreatmentDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_rtt_referrals = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\adeda\OneDrive\Desktop\MHS_Hospital_Analysis\data\fact_rtt_referrals.csv"),[Delimiter=",", Columns=7, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"PathwayID", Int64.Type}, {"PatientID", Int64.Type}, {"Specialty", type text}, {"ReferralDate", type date}, {"TreatmentDate", type date}, {"WeeksWaiting", Int64.Type}, {"Status", type text}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "ReferralDateKey", each Date.Year([ReferralDate]) * 10000 + Date.Month([ReferralDate]) * 100 + Date.Day([ReferralDate])),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "TreatmentDateKey", each Date.Year([TreatmentDate]) * 10000 + Date.Month([TreatmentDate]) * 100 + Date.Day([TreatmentDate]))
+				in
+				    #"Added Custom1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

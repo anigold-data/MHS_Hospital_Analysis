@@ -1,0 +1,132 @@
+table _Measures(Fin)
+	lineageTag: 7704db04-c0d3-44f9-be24-1da3666d5b33
+
+	measure 'Total Income' = SUM(fact_admissions[Income_GBP])
+		formatString: "£"#,0.00;-"£"#,0.00;"£"#,0.00
+		lineageTag: fdcf097d-eef4-499a-b189-f22240d8ddd2
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-GB"}
+
+	measure 'Total Cost' = SUM(fact_admissions[Cost_GBP])
+		formatString: "£"#,0.00;-"£"#,0.00;"£"#,0.00
+		lineageTag: 20e84b7c-b058-480f-abc6-9af04ff18067
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-GB"}
+
+	measure 'Surplus / Deficit' = [Total Income] - [Total Cost]
+		formatString: "£"#,0.00;-"£"#,0.00;"£"#,0.00
+		lineageTag: 0120ac6d-8fed-4311-9d71-d8d5c807954b
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-GB"}
+
+	measure 'Inpatient Margin %' = DIVIDE([Surplus / Deficit], [Total Income], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 74af7149-cae2-4e7a-bf5f-00beceee8445
+
+	measure 'Cost per Bed Day' = DIVIDE([Total Cost], [Total Bed Days], 0)
+		formatString: "£"#,0.00;-"£"#,0.00;"£"#,0.00
+		lineageTag: 0bbd2682-5739-42b6-9f4e-06775061f7ef
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-GB"}
+
+	measure 'Cost per Admission' = DIVIDE([Total Cost], [Total Admissions])
+		formatString: "£"#,0.00;-"£"#,0.00;"£"#,0.00
+		lineageTag: bcf48d8b-be94-42fd-9822-87125a0f9021
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-GB"}
+
+	measure 'Income per Admission' = DIVIDE([Total Income], [Total Admissions])
+		formatString: "£"#,0.00;-"£"#,0.00;"£"#,0.00
+		lineageTag: c179a7f3-7bdc-44fd-9f10-b0c6f46b59c7
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-GB"}
+
+	measure 'Non-Pay Cost' = [Total Cost] - [Pay Cost]
+		lineageTag: ccfd16fe-41c9-4f66-8138-96a511d7d153
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Pay Cost' = SUM(fact_staffing[StaffCost_GBP])
+		formatString: "£"#,0;-"£"#,0;"£"#,0
+		lineageTag: 27bbd14a-c0af-44e0-a0e1-8629301533e4
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-GB"}
+
+	measure 'Pay Cost % of Total Cost' =
+			
+			CALCULATE(
+			    DIVIDE( [Pay Cost], [Total Cost] ),
+			    KEEPFILTERS( dim_department[DepartmentID] <> 1 )
+			)
+		lineageTag: 12e04942-b21d-4dbe-9cc4-562e736dc133
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Surplus/Deficit Variance %' =
+			
+			VAR CurrentYear = [Surplus / Deficit]
+			VAR LastYear =
+			    CALCULATE( [Surplus / Deficit], SAMEPERIODLASTYEAR( dim_date[Date] ) )
+			VAR MonthsNow = DISTINCTCOUNT( dim_date[MonthStart] )
+			VAR MonthsLast =
+			    CALCULATE(
+			        DISTINCTCOUNT( dim_date[MonthStart] ),
+			        SAMEPERIODLASTYEAR( dim_date[Date] )
+			    )
+			RETURN
+			    IF(
+			        [Period Comparable]
+			            && NOT ISBLANK( CurrentYear )
+			            && NOT ISBLANK( LastYear ),
+			        DIVIDE( CurrentYear - LastYear, ABS( LastYear ) )
+			    )
+		formatString: #,0.00%;-#,0.00%;#,0.00%
+		lineageTag: 858b93a1-3071-42ab-ba16-ee4354ade37b
+
+	measure 'Agency Spend' = [Agency Hours] * [Agency Hourly Rate]
+		formatString: 0
+		lineageTag: 384850fe-54e9-49fb-8307-872bf449216e
+
+	measure 'Agency Spend % of Pay' = DIVIDE( [Agency Spend], [Pay Cost] )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 843bdf00-858f-4b80-94d1-7b22a27c07b9
+
+	measure 'InPatient Income Margin Rate YOY pts' =
+			
+			VAR CurrentValue = [Inpatient Margin %]
+			VAR PriorValue =
+			    CALCULATE( [Inpatient Margin %], SAMEPERIODLASTYEAR( dim_date[Date] ) )
+			RETURN
+			    IF(
+			        [Period Comparable]
+			            && NOT ISBLANK( CurrentValue )
+			            && NOT ISBLANK( PriorValue ),
+			        CurrentValue - PriorValue
+			    )
+		lineageTag: 6687208c-0151-491c-a00b-5a3596ee6f7e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Dummy
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2c76655a-c3f7-49a0-958a-7a6126c0b372
+		summarizeBy: sum
+		sourceColumn: Dummy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures(Fin) = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlOKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Dummy = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Dummy", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

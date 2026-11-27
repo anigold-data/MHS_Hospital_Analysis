@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Hospital_Data"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f2cecf14-c131-45d0-9f8b-0548cc240934"
+  }
+}

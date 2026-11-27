@@ -1,0 +1,113 @@
+table fact_staffing
+	lineageTag: aaba9823-1229-44dc-ac53-4cc906a95863
+
+	column MonthStart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: da18ad16-b3fd-4704-83e0-c4e9b8c5a4b6
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DepartmentID
+		dataType: int64
+		formatString: 0
+		lineageTag: 930c4aac-5185-41d7-8adc-8887971caaa6
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column BudgetedFTE
+		dataType: double
+		lineageTag: 8739279e-451b-4021-8186-0d675adc05bb
+		summarizeBy: sum
+		sourceColumn: BudgetedFTE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ActualFTE
+		dataType: double
+		lineageTag: 6cd0c2c4-bd9c-4f2b-9ff5-ee72a7f3ccff
+		summarizeBy: sum
+		sourceColumn: ActualFTE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AgencyHours
+		dataType: int64
+		formatString: 0
+		lineageTag: d859e725-601b-4f9d-ba51-16ee54a2ff58
+		summarizeBy: sum
+		sourceColumn: AgencyHours
+
+		annotation SummarizationSetBy = Automatic
+
+	column StaffIncidents
+		dataType: int64
+		formatString: 0
+		lineageTag: 73abdf44-7e8a-4073-88d5-0ddf83b0262d
+		summarizeBy: sum
+		sourceColumn: StaffIncidents
+
+		annotation SummarizationSetBy = Automatic
+
+	column TrainingNonCompliantStaff
+		dataType: int64
+		formatString: 0
+		lineageTag: 4dca2e3b-1d5f-4f23-9a9f-78621c3dbeb2
+		summarizeBy: sum
+		sourceColumn: TrainingNonCompliantStaff
+
+		annotation SummarizationSetBy = Automatic
+
+	column SicknessRatePct
+		dataType: double
+		lineageTag: 32aae35a-5d34-49f2-947f-85c5265ff3f4
+		summarizeBy: sum
+		sourceColumn: SicknessRatePct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LeaversFTE
+		dataType: double
+		lineageTag: e854bc6a-772c-4872-a572-41ebcf8d0da4
+		summarizeBy: sum
+		sourceColumn: LeaversFTE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column StaffCost_GBP
+		dataType: int64
+		formatString: 0
+		lineageTag: 77042d28-132f-478e-92ec-944d6e13f622
+		summarizeBy: sum
+		sourceColumn: StaffCost_GBP
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_staffing = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\adeda\OneDrive\Desktop\MHS_Hospital_Analysis\data\fact_staffing.csv"),[Delimiter=",", Columns=10, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"MonthStart", type date}, {"DepartmentID", Int64.Type}, {"BudgetedFTE", type number}, {"ActualFTE", type number}, {"AgencyHours", Int64.Type}, {"StaffIncidents", Int64.Type}, {"TrainingNonCompliantStaff", Int64.Type}, {"SicknessRatePct", type number}, {"LeaversFTE", type number}, {"StaffCost_GBP", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

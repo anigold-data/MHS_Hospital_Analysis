@@ -1,0 +1,52 @@
+table _ChartTitles
+	isHidden
+	lineageTag: 06c0783e-cf7c-4ba8-8ff8-7658af52c619
+
+	measure 'Period Label' =
+			
+			IF(
+			    MIN( dim_date[Year] ) = MAX( dim_date[Year] ),
+			    FORMAT( MIN( dim_date[Year] ), "0" ),
+			    FORMAT( MIN( dim_date[Year] ), "0" ) & " to " & FORMAT( MAX( dim_date[Year] ), "0" )
+			)
+		lineageTag: 6c8d54cc-ceff-4eea-be4c-db601bc9f586
+
+	measure 'Title InPatient Income Bridge' =
+			
+			"Inpatient Income to Surplus/Deficit Bridge (£) - " & [Period Label]
+		lineageTag: 9c944836-77a4-403e-a4f0-bbda99b4eb76
+
+	measure 'Title Staff Vacancy Rate' =
+			
+			"Staff Vacancy Rate by Department (% of budgeted FTE) - " & [Period Label]
+		lineageTag: ff40c09d-233e-4805-bdcb-016f4687174d
+
+	measure 'Title Vacancy Rate vs Agency' =
+			
+			"Vacancy Rate vs Agency Spend by Department (% of pay) - " & [Period Label]
+		lineageTag: 1dd90cc6-e4a8-4ffc-a8f7-67b3d320a1c9
+
+	column Dummy
+		dataType: string
+		isHidden
+		lineageTag: bf4dc619-d59b-4ee3-92a0-4c841c86b4f6
+		summarizeBy: none
+		sourceColumn: Dummy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _ChartTitles = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Dummy = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Dummy", type text}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+

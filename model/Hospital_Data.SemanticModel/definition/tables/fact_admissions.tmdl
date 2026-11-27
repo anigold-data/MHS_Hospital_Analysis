@@ -1,0 +1,194 @@
+table fact_admissions
+	lineageTag: 7031ed8a-b477-4075-9eed-23bbd424914c
+
+	column AdmissionID
+		dataType: int64
+		formatString: 0
+		lineageTag: b37a8b66-cdb4-4251-ae53-6f5832a1a468
+		summarizeBy: count
+		sourceColumn: AdmissionID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientID
+		dataType: int64
+		formatString: 0
+		lineageTag: e3dbf018-e6b7-42bf-9e03-0d49ed14d7fb
+		summarizeBy: none
+		sourceColumn: PatientID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DepartmentID
+		dataType: int64
+		formatString: 0
+		lineageTag: 0f1183ee-548f-4d5e-a2f6-ab6fa51267bc
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DoctorID
+		dataType: int64
+		formatString: 0
+		lineageTag: a5d2be4f-dd62-43ba-b445-a7a27b177f08
+		summarizeBy: count
+		sourceColumn: DoctorID
+
+		annotation SummarizationSetBy = Automatic
+
+	column AdmissionDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f9c5b3ba-9812-4e8c-ad01-749bfa17eccc
+		summarizeBy: none
+		sourceColumn: AdmissionDate
+
+		variation Variation
+			isDefault
+			relationship: 6d655aac-8f34-4764-be3b-6c15d8646805
+			defaultHierarchy: LocalDateTable_50e3fe4a-d2c0-4486-9ad9-6c8adc97884c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column AdmissionHour
+		dataType: int64
+		formatString: 0
+		lineageTag: 1ff08d3d-8d5e-4576-b59c-f0d4456c4b3a
+		summarizeBy: sum
+		sourceColumn: AdmissionHour
+
+		annotation SummarizationSetBy = Automatic
+
+	column AdmissionType
+		dataType: string
+		lineageTag: 59549054-5a92-419f-8985-3c825dd53748
+		summarizeBy: none
+		sourceColumn: AdmissionType
+
+		annotation SummarizationSetBy = Automatic
+
+	column DischargeDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a851e1c3-4b98-4dda-8ae3-b1851fc044a8
+		summarizeBy: none
+		sourceColumn: DischargeDate
+
+		variation Variation
+			isDefault
+			relationship: 7539af9b-e9c5-4faa-ac1a-6c3888f38770
+			defaultHierarchy: LocalDateTable_900f0b86-0c00-4b45-befc-557691037d0b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column LengthOfStayDays
+		dataType: int64
+		formatString: 0
+		lineageTag: fd8b34f5-9c00-4cf5-aae8-af486f1a482e
+		summarizeBy: sum
+		sourceColumn: LengthOfStayDays
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiagnosisGroup
+		dataType: string
+		lineageTag: 07c784ad-9246-4e28-afc6-08498e63a6e2
+		summarizeBy: none
+		sourceColumn: DiagnosisGroup
+
+		annotation SummarizationSetBy = Automatic
+
+	column DischargeDestination
+		dataType: string
+		lineageTag: e33e54bb-7159-4059-89bd-e53022ba3b26
+		summarizeBy: none
+		sourceColumn: DischargeDestination
+
+		annotation SummarizationSetBy = Automatic
+
+	column Died
+		dataType: int64
+		formatString: 0
+		lineageTag: fcec8373-c83d-447b-b47b-384b9d2d5bc7
+		summarizeBy: sum
+		sourceColumn: Died
+
+		annotation SummarizationSetBy = Automatic
+
+	column Readmitted30Days
+		dataType: int64
+		formatString: 0
+		lineageTag: 1292ebf8-0c9f-4c2e-8080-b37417f874eb
+		summarizeBy: sum
+		sourceColumn: Readmitted30Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column Income_GBP
+		dataType: double
+		lineageTag: 887a2af4-f3d4-42ba-8cbc-ef60180581df
+		summarizeBy: sum
+		sourceColumn: Income_GBP
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Cost_GBP
+		dataType: double
+		lineageTag: daa88532-adf2-43db-a319-4e353f6dbd0d
+		summarizeBy: sum
+		sourceColumn: Cost_GBP
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PatientSatisfaction_1to5
+		dataType: int64
+		formatString: 0
+		lineageTag: 8a53e9ba-573a-417f-91e8-bc6149affcc2
+		summarizeBy: none
+		sourceColumn: PatientSatisfaction_1to5
+
+		annotation SummarizationSetBy = User
+
+	column AdmissionDateKey
+		dataType: string
+		lineageTag: 706d3dd2-f0fe-4b7b-8776-5f97190a6703
+		summarizeBy: none
+		sourceColumn: AdmissionDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column DischargeDateKey
+		dataType: string
+		lineageTag: 48ce856e-37ba-4970-95e0-4d9ff3bce7ea
+		summarizeBy: none
+		sourceColumn: DischargeDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_admissions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\adeda\OneDrive\Desktop\MHS_Hospital_Analysis\data\fact_admissions.csv"),[Delimiter=",", Columns=16, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"AdmissionID", Int64.Type}, {"PatientID", Int64.Type}, {"DepartmentID", Int64.Type}, {"DoctorID", Int64.Type}, {"AdmissionDate", type date}, {"AdmissionHour", Int64.Type}, {"AdmissionType", type text}, {"DischargeDate", type date}, {"LengthOfStayDays", Int64.Type}, {"DiagnosisGroup", type text}, {"DischargeDestination", type text}, {"Died", Int64.Type}, {"Readmitted30Days", Int64.Type}, {"Income_GBP", type number}, {"Cost_GBP", type number}, {"PatientSatisfaction_1to5", Int64.Type}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "AdmissionDateKey", each Date.Year([AdmissionDate]) * 10000 + Date.Month([AdmissionDate]) * 100 + Date.Day([AdmissionDate])),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Added Custom",{"AdmissionID", "PatientID", "DepartmentID", "DoctorID", "AdmissionDate", "AdmissionDateKey", "AdmissionHour", "AdmissionType", "DischargeDate", "LengthOfStayDays", "DiagnosisGroup", "DischargeDestination", "Died", "Readmitted30Days", "Income_GBP", "Cost_GBP", "PatientSatisfaction_1to5"}),
+				    #"Added Custom1" = Table.AddColumn(#"Reordered Columns", "DischargeDateKey", each Date.Year([DischargeDate]) * 10000 + Date.Month([DischargeDate]) * 100 + Date.Day([DischargeDate])),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Added Custom1",{"AdmissionID", "PatientID", "DepartmentID", "DoctorID", "AdmissionDate", "AdmissionDateKey", "AdmissionHour", "AdmissionType", "DischargeDate", "DischargeDateKey", "LengthOfStayDays", "DiagnosisGroup", "DischargeDestination", "Died", "Readmitted30Days", "Income_GBP", "Cost_GBP", "PatientSatisfaction_1to5"})
+				in
+				    #"Reordered Columns1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,93 @@
+table Scorecard
+	lineageTag: ea4ccd18-b54f-490e-8139-e735f3e48aa6
+
+	measure 'Scorecard Target' =
+			
+			SWITCH(
+			    SELECTEDVALUE( 'KPI Scorecard'[KPI] ),
+			    "4-Hour A&E Performance", [4-HourTarget],
+			    "Bed Occupancy",          [OccupancyThreshold],
+			    BLANK()
+			)
+		lineageTag: fb0db9ab-3db2-46f3-a5f2-83b112c9d7d6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Scorecard Prior' =
+			
+			CALCULATE( [Scorecard Actual], SAMEPERIODLASTYEAR( dim_date[Date] ) )
+		lineageTag: 506f5d6b-7458-4fd3-9cd6-ce7f18b88d5e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Scorecard Change (pp)' =
+			
+			IF(
+			    [Period Comparable]
+			        && NOT ISBLANK( [Scorecard Actual] )
+			        && NOT ISBLANK( [Scorecard Prior] ),
+			    ( [Scorecard Actual] - [Scorecard Prior] ) * 100
+			)
+		lineageTag: a0adc204-9488-41a6-8d02-cce64cbee157
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Scorecard Status' =
+			
+			VAR KPIs = SELECTEDVALUE( 'KPI Scorecard'[KPI] )
+			VAR Dir = SELECTEDVALUE( 'KPI Scorecard'[Direction] )
+			VAR Actual = [Scorecard Actual]
+			VAR Target = [Scorecard Target]
+			VAR Change = [Scorecard Change (pp)]
+			RETURN
+			    IF( ISBLANK( Actual ), BLANK(),
+			        SWITCH(
+			            TRUE(),
+			            KPIs = "4-Hour A&E Performance",
+			                IF( Actual >= Target, "Green",
+			                    IF( Actual >= Target - 0.05, "Amber", "Red" ) ),
+			            KPIs = "Bed Occupancy",
+			                IF( Actual <= [OccupancySafeLevel], "Green",
+			                    IF( Actual <= Target, "Amber", "Red" ) ),
+			            ISBLANK( Change ), "No comparison",
+			            ABS( Change ) < 0.2, "Similar",
+			            ( Dir = "Lower" && Change < 0 ) || ( Dir = "Higher" && Change > 0 ), "Better",
+			            "Worse"
+			        )
+			    )
+		lineageTag: 4f09803e-967b-47e0-bc80-1c5339d3e547
+
+	measure 'Scorecard Actual' =
+			
+			SWITCH (
+			    SELECTEDVALUE ( 'KPI Scorecard'[KPI] ),
+			    "4-Hour A&E Performance", [4-Hour Performance %],
+			    "Bed Occupancy",          [Bed Occupancy %],
+			    "30-Day Readmission",     [30-Day Readmission Rate %],
+			    "Mortality",              [Mortality Rate %],
+			    "DNA Rate",               [DNA Rate %],
+			    "Vacancy Rate",           [Vacancy Rate %],
+			    "Sickness Absence",       [Avg Sickness Rate %] / 100,
+			    "Inpatient Margin",       [Inpatient Margin %]
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 74a678b3-4a66-41f2-97ce-f0780aa9223d
+
+	column 'Agency Hourly Rate'
+		isHidden
+		formatString: 0
+		lineageTag: ad344e80-a383-487b-a701-df95cac37953
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Agency Hourly Rate]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Scorecard = calculated
+		mode: import
+		source = Row("Agency Hourly Rate", BLANK())
+
+	annotation PBI_Id = 8d16ccef34d74b12ae3dd23077a31f5a
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

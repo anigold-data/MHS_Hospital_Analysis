@@ -1,0 +1,109 @@
+table fact_outpatient
+	lineageTag: 53436005-fd36-47a8-b665-440227b9be97
+
+	column AppointmentID
+		dataType: int64
+		formatString: 0
+		lineageTag: 35fcd163-9714-4f3b-8056-d1d398c6c3e5
+		summarizeBy: count
+		sourceColumn: AppointmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PatientID
+		dataType: int64
+		formatString: 0
+		lineageTag: fa48f6f4-3049-4bb2-ab28-3a4168c4617b
+		summarizeBy: none
+		sourceColumn: PatientID
+
+		annotation SummarizationSetBy = Automatic
+
+	column AppointmentDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9549dfc3-c836-485b-b1e7-3749af0b8fae
+		summarizeBy: none
+		sourceColumn: AppointmentDate
+
+		variation Variation
+			isDefault
+			relationship: 77c4d840-aa9a-482a-bff1-3261f8309b1a
+			defaultHierarchy: LocalDateTable_01267ee3-7da1-473e-a8fa-fd8d67ae5a3b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Specialty
+		dataType: string
+		lineageTag: b2545a90-19eb-4881-9cfe-c3e8af6c6c4e
+		summarizeBy: none
+		sourceColumn: Specialty
+
+		annotation SummarizationSetBy = Automatic
+
+	column AppointmentType
+		dataType: string
+		lineageTag: 233b21fe-d60a-4bcf-a30f-562c73ad1ba1
+		summarizeBy: none
+		sourceColumn: AppointmentType
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReferralDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 982df1a7-b898-45a3-bbcf-e4621f5c34e9
+		summarizeBy: none
+		sourceColumn: ReferralDate
+
+		variation Variation
+			isDefault
+			relationship: 2197c025-8328-41c4-8853-3c8bbe8982a7
+			defaultHierarchy: LocalDateTable_7cd14a08-629c-4be7-a16a-8ef6c57f2a2e.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column WaitDays
+		dataType: int64
+		formatString: 0
+		lineageTag: 63916b32-013c-4d08-8d96-df524ebef89e
+		summarizeBy: sum
+		sourceColumn: WaitDays
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: a7da5c32-0bc2-487e-8a7c-16beeec77e12
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column AppointmentDateKey
+		dataType: string
+		lineageTag: 7a2d7e6d-a44d-47f3-b84c-2e2b76acd421
+		summarizeBy: none
+		sourceColumn: AppointmentDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_outpatient = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\adeda\OneDrive\Desktop\MHS_Hospital_Analysis\data\fact_outpatient.csv"),[Delimiter=",", Columns=8, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"AppointmentID", Int64.Type}, {"PatientID", Int64.Type}, {"AppointmentDate", type date}, {"Specialty", type text}, {"AppointmentType", type text}, {"ReferralDate", type date}, {"WaitDays", Int64.Type}, {"Status", type text}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "AppointmentDateKey", each Date.Year([AppointmentDate]) * 10000 + Date.Month([AppointmentDate]) * 100 + Date.Day([AppointmentDate]))
+				in
+				    #"Added Custom"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

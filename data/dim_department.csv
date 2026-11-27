@@ -1,0 +1,11 @@
+DepartmentID,DepartmentName,AvailableBeds,Site
+1,Emergency Medicine,60,Main Hospital
+2,General Medicine,120,Main Hospital
+3,Cardiology,50,Main Hospital
+4,Respiratory,45,Main Hospital
+5,Orthopaedics,55,Main Hospital
+6,General Surgery,65,Community Hospital
+7,Paediatrics,40,Community Hospital
+8,Maternity,35,Community Hospital
+9,Oncology,30,Community Hospital
+10,Mental Health,25,Community Hospital

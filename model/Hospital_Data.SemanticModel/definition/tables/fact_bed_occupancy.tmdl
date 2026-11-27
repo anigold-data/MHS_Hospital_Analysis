@@ -1,0 +1,62 @@
+table fact_bed_occupancy
+	lineageTag: 7a43a406-5153-4822-b923-2f667bf62965
+
+	column DateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 2bad3f61-ab3f-4c85-b7cd-1c60d2a4103f
+		summarizeBy: none
+		sourceColumn: DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column DepartmentID
+		dataType: int64
+		formatString: 0
+		lineageTag: 1fa49ee9-da70-4eed-8027-531a97ce073f
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column AvailableBeds
+		dataType: int64
+		formatString: 0
+		lineageTag: 73b326f4-e347-4bff-986a-f74aa69112e6
+		summarizeBy: sum
+		sourceColumn: AvailableBeds
+
+		annotation SummarizationSetBy = Automatic
+
+	column OccupiedBeds
+		dataType: int64
+		formatString: 0
+		lineageTag: 5faaa8c2-ccfd-4e35-9ab7-4d04ba0c55b6
+		summarizeBy: sum
+		sourceColumn: OccupiedBeds
+
+		annotation SummarizationSetBy = Automatic
+
+	column DelayedDischarges
+		dataType: int64
+		formatString: 0
+		lineageTag: 3299b15a-8b07-4ad3-ab0a-4c275b611943
+		summarizeBy: sum
+		sourceColumn: DelayedDischarges
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_bed_occupancy = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\adeda\OneDrive\Desktop\MHS_Hospital_Analysis\data\fact_bed_occupancy.csv"),[Delimiter=",", Columns=5, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"DateKey", Int64.Type}, {"DepartmentID", Int64.Type}, {"AvailableBeds", Int64.Type}, {"OccupiedBeds", Int64.Type}, {"DelayedDischarges", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

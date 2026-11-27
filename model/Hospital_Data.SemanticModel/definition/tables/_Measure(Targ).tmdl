@@ -1,0 +1,182 @@
+table _Measure(Targ)
+	lineageTag: 420238ee-d592-4be5-8cb5-beba2e4c8b91
+
+	measure '4-Hour Variance(pts)' = ([4-Hour Performance %] - [4-HourTarget]) * 100
+		lineageTag: 0cafcff3-dbd1-4a43-ba10-1125aa5d3feb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'RAG 4-Hour' = ```
+			
+			
+			VAR Target =[4-HourTarget]
+			
+			VAR Actual = [4-Hour Performance %]
+			
+			RETURN
+			    IF (ISBLANK(Actual), BLANK(),
+			        IF(Actual >= Target, "Green", 
+			            IF(Actual >= Target - 0.05, "Amber", "Red")))
+			
+			```
+		lineageTag: b98e956c-9b97-470b-8f53-895571c207ea
+
+	measure 'RAG Occupancy' =
+			
+			
+			VAR OccupancyThreshholds = [OccupancyThreshold]
+			
+			VAR OccupancySafeLevels = [OccupancySafeLevel]
+			
+			VAR Actual = [Bed Occupancy %]
+			
+			RETURN
+			    IF (ISBLANK(Actual), BLANK(),
+			        IF(Actual <= OccupancySafeLevels, "Green",
+			            IF(Actual <= OccupancyThreshholds, "Amber", "Red")))
+		lineageTag: c411a311-67a6-4142-a40b-ad46e427d934
+
+	measure 'RAG RTT' =
+			
+			
+			VAR RTTInterim = [RTTInterimTarget]
+			
+			VAR RTTStandard = [RTTStandardTarget]
+			
+			VAR Actual = [18-Week RTT %]
+			
+			RETURN
+			    IF (ISBLANK(Actual), BLANK(),
+			        IF(Actual >= RTTStandard, "Green",
+			            IF(Actual >= RTTInterim, "Amber", "Red")))
+		lineageTag: 329ad1ca-5374-4f7b-9806-43e27db01643
+
+	measure 4-HourTarget = ```
+			0.78 
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: 3786caab-6bd7-40a8-9a8c-b0e641fd6ae4
+
+	measure OccupancyThreshold = 0.92
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: db441a36-984a-453d-ac2f-91bfd6172ce1
+
+	measure OccupancySafeLevel = 0.85
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 8b6c8f94-e693-4bde-942d-0abfed58110f
+
+	measure RTTInterimTarget = 0.65
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: f07b6d5c-57a8-418c-84b9-b38c8397303c
+
+	measure RTTStandardTarget = 0.92
+		formatString: 0.00
+		lineageTag: 9beb1e38-4064-4223-8133-027bf3144338
+
+	measure 'RAG Vacancy YOY Variance' =
+			
+			IF(ISBLANK([Vacancy Rate YOY pts]), BLANK(),
+			    IF([Vacancy Rate YOY pts] > 0.00, "Red",
+			        IF([Vacancy Rate YOY pts] < 0.00, "Green", "Black")))
+		lineageTag: aaea3f4c-4ab7-4b61-bf30-0c6ccad00f95
+
+	measure 'RG 12-Hour Breach' =
+			
+			IF(ISBLANK([12-Hour Breaches]), BLANK(),
+			    IF([12-Hour Breaches] > 0, "Red",
+			        IF([12-Hour Breaches] = 0, "Green")))
+		lineageTag: c383b57a-807b-4163-9806-515f55112db0
+
+	measure 'RG 12-Hour YoY Breach' =
+			
+			IF(ISBLANK([12-Hour Breaches YoY]), BLANK(),
+			    IF([12-Hour Breaches YoY] > 0, "Red",
+			        IF([12-Hour Breaches YoY] <= 0, "Green")))
+		lineageTag: 2b369c20-88a7-455d-ba65-5955df6839a9
+
+	measure 'RG Vacancy Rate %' =
+			
+			VAR V = [Vacancy Rate %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( V ), BLANK (),
+			        V <= 0.05, "Green",
+			        V <= 0.10, "Amber",
+			        "Red"
+			    )
+		lineageTag: fc568a39-53fb-4c26-8352-0f43a5bfe3d8
+
+	measure 'Period Comparable' =
+			
+			VAR MonthsNow = DISTINCTCOUNT( dim_date[MonthStart] )
+			VAR MonthsLast =
+			    CALCULATE(
+			        DISTINCTCOUNT( dim_date[MonthStart] ),
+			        SAMEPERIODLASTYEAR( dim_date[Date] )
+			    )
+			RETURN
+			    DISTINCTCOUNT( dim_date[Year] ) = 1
+			        && MonthsNow = MonthsLast
+			        && MonthsLast > 0
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f99f5412-2e86-4ee1-ae3f-d85b9a45caa3
+
+	measure 'Waterfall Amount' =
+			
+			SWITCH(
+			    SELECTEDVALUE('Waterfall Categories'[Category]),
+			    "Admission Income", [Total Income],
+			    "Pay Cost", -[Pay Cost],
+			    "Non-Pay Cost", -[Non-Pay Cost],
+			    "Surplus / Deficit", [Surplus / Deficit]
+			)
+		lineageTag: 8653c163-041a-4dfd-b1c2-318ddf0538f0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Satisfaction Scale Min' = 1
+		formatString: 0
+		lineageTag: dc12e46d-ee41-45a1-b0ca-486d917b7ce2
+
+	measure 'Satisfaction Scale Max' = 5
+		formatString: 0
+		lineageTag: b36ff3ff-dcf0-46a2-be0f-a3b41f0605ce
+
+	measure 'Satisfaction Target' = 4.0
+		lineageTag: 8c9a304f-8586-4db1-a267-bcb41282f79e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 4-HourStandard = 0.95
+		lineageTag: f24e467e-efa2-4729-8d63-c3add14855b9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Agency Hourly Rate' = 45
+		formatString: 0
+		lineageTag: d27cf32a-f562-47dc-99d3-7cfc4295dc96
+
+	column Dummy
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: db37ef10-f152-4fd4-a33b-1d15dfc67566
+		summarizeBy: sum
+		sourceColumn: Dummy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measure(Targ) = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WslSKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Dummy = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Dummy", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

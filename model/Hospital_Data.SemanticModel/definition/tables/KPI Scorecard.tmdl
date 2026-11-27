@@ -1,0 +1,59 @@
+table 'KPI Scorecard'
+	lineageTag: b41351ba-9f76-488c-965c-27fc2a144145
+
+	measure 'Avg Mins to Doc YOY Variance' =
+			
+			
+			VAR LastYear = CALCULATE([Avg. Mins to Doctor],SAMEPERIODLASTYEAR(dim_date[Date]))
+			VAR CurrentYear = [Avg. Mins to Doctor]
+			
+			RETURN
+			    IF(
+			        [Period Comparable] && NOT ISBLANK(CurrentYear) && NOT ISBLANK(LastYear),
+			        DIVIDE(CurrentYear - LastYear, LastYear)
+			    )
+		lineageTag: 201d3f42-9aea-45ef-bc7c-4361e36e36bd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column KPI
+		dataType: string
+		lineageTag: d23360a6-f15b-459d-be9c-d52955c428aa
+		summarizeBy: none
+		sourceColumn: KPI
+		sortByColumn: Order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		formatString: 0
+		lineageTag: d9ef39a8-4886-41a2-8ea9-03ba0b1d1092
+		summarizeBy: sum
+		sourceColumn: Order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Direction
+		dataType: string
+		lineageTag: b6fe6849-da71-44c5-b48c-8043af26bd8b
+		summarizeBy: none
+		sourceColumn: Direction
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'KPI Scorecard' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("Vc9RC4IwEAfwrzL2rGBp1qthYJAVBr2YD9e8bJSbbJPw27dRQXv4P/3uuP/VNU3CQo6KZJcxiubphhxR3aTqQTCkAZ3ZFLy7o6JNUNM1tuTA2DhYnizNbXby9dU4CnOYSIXQ9lxrLoXl2BsppTLw5MYtJ57k+4xUYNzRhQdnYO7aD1MPT5w9BGpNsqvGT+WlN7AVAxiOwpASVMddo9XfT80b", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [KPI = _t, Order = _t, Direction = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"KPI", type text}, {"Order", Int64.Type}, {"Direction", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

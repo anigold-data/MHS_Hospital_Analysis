@@ -1,0 +1,80 @@
+table dim_patient
+	lineageTag: 43accd5d-6259-4dee-905d-d7e9d496ac7e
+
+	column PatientID
+		dataType: int64
+		formatString: 0
+		lineageTag: 4eead9a5-6646-461b-b228-5fa59a27a074
+		summarizeBy: none
+		sourceColumn: PatientID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gender
+		dataType: string
+		lineageTag: da64f5b3-527c-4886-bd8d-0605c96fe52c
+		summarizeBy: none
+		sourceColumn: Gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column Age
+		dataType: int64
+		formatString: 0
+		lineageTag: f6dfeb74-28fa-4566-984f-fef5172b712d
+		summarizeBy: sum
+		sourceColumn: Age
+
+		annotation SummarizationSetBy = Automatic
+
+	column IMDDecile
+		dataType: int64
+		formatString: 0
+		lineageTag: 4eee7a46-2364-4e6c-bcbf-0ed74ffd4b91
+		summarizeBy: none
+		sourceColumn: IMDDecile
+
+		annotation SummarizationSetBy = User
+
+	column PostcodeArea
+		dataType: string
+		lineageTag: 578905d9-d832-4238-9111-b53cbffd1ba5
+		summarizeBy: none
+		sourceColumn: PostcodeArea
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgeBand
+		dataType: string
+		lineageTag: 14c11643-4521-4a64-8f22-6bb2efdafdc4
+		summarizeBy: none
+		sourceColumn: AgeBand
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgeBandSort =
+			
+			SWITCH( dim_patient[AgeBand], "0-17", 1, "18-34", 2, "35-49", 3, "50-64", 4, "65-79", 5, "80+", 6 )
+		formatString: 0
+		lineageTag: 3337ae19-5829-4ae0-a06f-1761cac824f1
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_patient = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\adeda\OneDrive\Desktop\MHS_Hospital_Analysis\data\dim_patient.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"PatientID", Int64.Type}, {"Gender", type text}, {"Age", Int64.Type}, {"IMDDecile", Int64.Type}, {"PostcodeArea", type text}, {"AgeBand", type text}}),
+				    #"Sorted Rows" = Table.Sort(#"Changed Type",{{"AgeBand", Order.Ascending}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Sorted Rows", each true),
+				    #"Sorted Rows1" = Table.Sort(#"Filtered Rows",{{"PatientID", Order.Ascending}})
+				in
+				    #"Sorted Rows1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

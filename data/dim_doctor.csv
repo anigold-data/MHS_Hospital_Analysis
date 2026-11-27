@@ -1,0 +1,101 @@
+DoctorID,DepartmentID,Grade,DoctorName
+1,1,Consultant,Dr 001
+2,8,Consultant,Dr 002
+3,7,Junior Doctor,Dr 003
+4,5,Junior Doctor,Dr 004
+5,5,Junior Doctor,Dr 005
+6,9,Junior Doctor,Dr 006
+7,1,Registrar,Dr 007
+8,7,Registrar,Dr 008
+9,3,Consultant,Dr 009
+10,1,Consultant,Dr 010
+11,6,Junior Doctor,Dr 011
+12,10,Registrar,Dr 012
+13,8,Registrar,Dr 013
+14,8,Junior Doctor,Dr 014
+15,8,Junior Doctor,Dr 015
+16,8,Registrar,Dr 016
+17,6,Registrar,Dr 017
+18,2,Registrar,Dr 018
+19,9,Consultant,Dr 019
+20,5,Registrar,Dr 020
+21,6,Consultant,Dr 021
+22,4,Registrar,Dr 022
+23,2,Junior Doctor,Dr 023
+24,10,Consultant,Dr 024
+25,8,Consultant,Dr 025
+26,7,Consultant,Dr 026
+27,5,Consultant,Dr 027
+28,9,Junior Doctor,Dr 028
+29,6,Registrar,Dr 029
+30,5,Junior Doctor,Dr 030
+31,5,Junior Doctor,Dr 031
+32,3,Registrar,Dr 032
+33,1,Junior Doctor,Dr 033
+34,6,Consultant,Dr 034
+35,9,Consultant,Dr 035
+36,1,Consultant,Dr 036
+37,9,Junior Doctor,Dr 037
+38,9,Registrar,Dr 038
+39,3,Consultant,Dr 039
+40,7,Registrar,Dr 040
+41,2,Consultant,Dr 041
+42,8,Junior Doctor,Dr 042
+43,8,Registrar,Dr 043
+44,4,Registrar,Dr 044
+45,1,Registrar,Dr 045
+46,10,Junior Doctor,Dr 046
+47,5,Registrar,Dr 047
+48,9,Consultant,Dr 048
+49,7,Consultant,Dr 049
+50,8,Junior Doctor,Dr 050
+51,8,Junior Doctor,Dr 051
+52,2,Junior Doctor,Dr 052
+53,4,Consultant,Dr 053
+54,5,Junior Doctor,Dr 054
+55,5,Junior Doctor,Dr 055
+56,1,Junior Doctor,Dr 056
+57,6,Registrar,Dr 057
+58,2,Consultant,Dr 058
+59,8,Consultant,Dr 059
+60,7,Junior Doctor,Dr 060
+61,10,Registrar,Dr 061
+62,8,Consultant,Dr 062
+63,4,Registrar,Dr 063
+64,10,Registrar,Dr 064
+65,5,Consultant,Dr 065
+66,4,Junior Doctor,Dr 066
+67,10,Junior Doctor,Dr 067
+68,4,Junior Doctor,Dr 068
+69,1,Registrar,Dr 069
+70,5,Junior Doctor,Dr 070
+71,8,Registrar,Dr 071
+72,2,Junior Doctor,Dr 072
+73,5,Consultant,Dr 073
+74,2,Registrar,Dr 074
+75,7,Consultant,Dr 075
+76,5,Registrar,Dr 076
+77,4,Registrar,Dr 077
+78,3,Consultant,Dr 078
+79,6,Consultant,Dr 079
+80,7,Registrar,Dr 080
+81,10,Consultant,Dr 081
+82,5,Junior Doctor,Dr 082
+83,2,Registrar,Dr 083
+84,9,Registrar,Dr 084
+85,7,Registrar,Dr 085
+86,8,Consultant,Dr 086
+87,1,Junior Doctor,Dr 087
+88,4,Registrar,Dr 088
+89,8,Junior Doctor,Dr 089
+90,9,Consultant,Dr 090
+91,5,Registrar,Dr 091
+92,9,Registrar,Dr 092
+93,9,Junior Doctor,Dr 093
+94,4,Registrar,Dr 094
+95,9,Registrar,Dr 095
+96,3,Consultant,Dr 096
+97,3,Registrar,Dr 097
+98,7,Registrar,Dr 098
+99,7,Registrar,Dr 099
+100,2,Consultant,Dr 100

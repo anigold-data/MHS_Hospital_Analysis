@@ -1,0 +1,111 @@
+table _Measures(A&E)
+	lineageTag: 78a599b2-19e4-4fcd-b83b-c3be9f04e64f
+
+	measure 'Total A&E Attendances' = DISTINCTCOUNT(fact_ae_attendances[AttendanceID])
+		formatString: 0
+		lineageTag: cdfaea1d-e80b-49bc-835b-70a2bc7c4d77
+
+	measure '4-Hour Compliant Attendances' = CALCULATE([Total A&E Attendances], fact_ae_attendances[TotalMinsInAE] <= 240)
+		formatString: 0
+		lineageTag: 47ce058c-1bfd-4f64-b738-f9f911b2695c
+
+	measure '4-Hour Performance %' = DIVIDE([4-Hour Compliant Attendances], [Total A&E Attendances], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 6b53c2bd-cd3c-4722-a700-978558114839
+
+	measure 'Average Minutes to Triage' = AVERAGE(fact_ae_attendances[MinsToTriage])
+		formatString: 0.00
+		lineageTag: 58eab304-0bd0-4eab-9a4b-9f63eb7234ed
+
+	measure 'Avg. Mins to Doctor' = AVERAGE(fact_ae_attendances[MinsToDoctor])
+		formatString: 0.00
+		lineageTag: 6bf5abc4-0b69-42e8-9005-04360759a125
+
+	measure 'Average Total Minutes in A&E' = AVERAGE(fact_ae_attendances[TotalMinsInAE])
+		lineageTag: d4eebe9d-67f1-4c7e-98a1-39159371b702
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '12-Hour Breaches' = CALCULATE([Total A&E Attendances], fact_ae_attendances[TotalMinsInAE] > 720)
+		formatString: 0
+		lineageTag: ac81bf66-a9ec-4ebe-8594-f09021689bb2
+
+	measure 'LWBS Count' = CALCULATE([Total A&E Attendances], fact_ae_attendances[Outcome] = "Left Without Being Seen")
+		formatString: 0
+		lineageTag: b470d591-5a6e-4120-8e36-c297e44593d1
+
+	measure 'LWBS %' = DIVIDE([LWBS Count], [Total A&E Attendances])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: d6a8c497-2e3a-45b2-8596-c3d967604ebe
+
+	measure 'A&E Admission Conversion %' = DIVIDE(CALCULATE([Total A&E Attendances], fact_ae_attendances[Outcome] = "Admitted"), [Total A&E Attendances], 0 )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 5fc7e23b-2450-4420-9528-d4c06843d2a1
+
+	measure 'Ambulance Arrival %' = DIVIDE(CALCULATE([Total A&E Attendances], fact_ae_attendances[ArrivalMode] = "Ammbulance"), [Total A&E Attendances], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 326ed340-8900-4516-91c9-1fa88d976f6d
+
+	measure 'A&E Attendances YoY Rate' = ```
+			
+			
+			VAR CurrentYear = [Total A&E Attendances]
+			VAR LastYear = CALCULATE([Total A&E Attendances], SAMEPERIODLASTYEAR(dim_date[Date]))
+			
+			RETURN 
+			    IF([Period Comparable] && NOT ISBLANK(CurrentYear),
+			        DIVIDE(CurrentYear - LastYear, LastYear, BLANK())
+			    )
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: bfbd0b6c-8eea-4afa-a741-0b0d8a221ba6
+
+	measure 'Critical 12-Hour Breaches' =
+			
+			
+			CALCULATE([Total A&E Attendances], fact_ae_attendances[TriageCategory] = "1" && fact_ae_attendances[TotalMinsInAE] >= 720)
+		formatString: 0
+		lineageTag: 8bf7e449-d2ec-420f-bf46-d071be47e68a
+
+	measure '12-Hour Breaches YoY' = ```
+			
+			
+			VAR CurrentYear = [12-Hour Breaches]
+			VAR LastYear = CALCULATE([12-Hour Breaches], SAMEPERIODLASTYEAR(dim_date[Date]))
+			
+			RETURN 
+			    IF([Period Comparable] && NOT ISBLANK(CurrentYear),
+			        DIVIDE(CurrentYear - LastYear, LastYear, BLANK())
+			    )
+			```
+		lineageTag: 20fc00ad-d33a-43a2-b152-5123a92e1b9e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Dummy
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b0978fad-20e5-4a79-a1d0-73c7a3fcd3dd
+		summarizeBy: sum
+		sourceColumn: Dummy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures(A&E) = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlSKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Dummy = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Dummy", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

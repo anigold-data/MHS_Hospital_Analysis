@@ -1,0 +1,195 @@
+table dim_date
+	lineageTag: dbdd8b37-cc93-4e78-8d1e-df9b23c447d0
+	dataCategory: Time
+
+	column DateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 00e9ef28-1dbc-4e8f-8870-f9b14bbbae37
+		summarizeBy: none
+		sourceColumn: DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 49937b22-2c18-4b1e-adb0-fb18726fefe9
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Quarter
+		dataType: string
+		lineageTag: 391eb133-6c36-4ef5-9d74-2322dec53350
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsWeekend
+		dataType: int64
+		lineageTag: 9634b966-d172-45b8-b58c-1d4b7ec88489
+		summarizeBy: none
+		sourceColumn: IsWeekend
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FinancialYear
+		dataType: string
+		lineageTag: c6ad4b34-85d1-4efc-be87-89a34b3c7fa5
+		summarizeBy: none
+		sourceColumn: FinancialYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: string
+		lineageTag: 4bc995c6-9f2b-4d5a-906c-e457675dcd59
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNum
+		dataType: int64
+		formatString: 0
+		lineageTag: 374512df-3e12-45fa-abf5-22759ba43c98
+		summarizeBy: none
+		sourceColumn: MonthNum
+
+		changedProperty = DataType
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = User
+
+	column MonthName
+		dataType: string
+		lineageTag: 7f54ef0e-c52e-46db-8cf4-34e5f5011177
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNum
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNameTrim
+		dataType: string
+		lineageTag: 34d1bb05-4e06-4fbc-a8a5-6158950ef96e
+		summarizeBy: none
+		sourceColumn: MonthNameTrim
+		sortByColumn: MonthNum
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekdayNum
+		dataType: string
+		lineageTag: 51c30fe2-1eb0-4477-89e8-d89458d9179b
+		summarizeBy: none
+		sourceColumn: WeekdayNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekdayName
+		dataType: string
+		lineageTag: 222773df-4ebc-4fc8-b1f4-af094a85b5ad
+		summarizeBy: none
+		sourceColumn: WeekdayName
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthStart
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: f0b35b75-49c8-438a-8d40-a10ce1829dd0
+		summarizeBy: none
+		sourceColumn: MonthStart
+		sortByColumn: MonthNum
+
+		changedProperty = SortByColumn
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column MonthDay
+		dataType: int64
+		formatString: 0
+		lineageTag: ef66747c-4835-46fe-98f5-df6ddb658ba0
+		summarizeBy: none
+		sourceColumn: MonthDay
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = User
+
+	column YearMonth
+		dataType: string
+		lineageTag: 1eacef60-3cd3-4bc9-a5c8-cf60a7ef2a13
+		summarizeBy: none
+		sourceColumn: YearMonth
+		sortByColumn: MonthNum
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Date Hierarchy'
+		lineageTag: 8428b20d-f8fb-4213-89b4-5729b40f3b20
+
+		level Year
+			lineageTag: e3bdfbf0-6ef2-4282-80f4-8f9d6dae0b93
+			column: Year
+
+		level Quarter
+			lineageTag: 4c83030a-69ce-4eb0-97b7-e67c9e34dbc8
+			column: Quarter
+
+		level MonthNameTrim
+			lineageTag: 5da5a5ef-cb1f-4a8d-a6fc-6a44f1bfb4d8
+			column: MonthNameTrim
+
+		level MonthDay
+			lineageTag: 4a86844f-b2e8-4250-9cdb-8b41448bbb2d
+			column: MonthDay
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\adeda\OneDrive\Desktop\MHS_Hospital_Analysis\data\dim_date.csv"),[Delimiter=",", Columns=10, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"DateKey", Int64.Type}, {"Date", type date}, {"Year", Int64.Type}, {"Quarter", type text}, {"MonthNum", Int64.Type}, {"MonthName", type text}, {"WeekdayNum", Int64.Type}, {"WeekdayName", type text}, {"IsWeekend", Int64.Type}, {"FinancialYear", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Year", "MonthNum", "MonthName", "WeekdayNum", "WeekdayName"}),
+				    #"Added Custom" = Table.AddColumn(#"Removed Columns", "Year", each Date.Year([Date])),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "MonthNum", each Date.Month([Date])),
+				    #"Added Custom2" = Table.AddColumn(#"Added Custom1", "MonthName", each Date.MonthName([Date])),
+				    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "WeekdayNum", each Date.DayOfWeek([Date])),
+				    #"Added Custom4" = Table.AddColumn(#"Added Custom3", "WeekdayName", each Date.DayOfWeekName([Date])),
+				    #"Filtered Rows" = Table.SelectRows(#"Added Custom4", each ([DateKey] <> null and [DateKey] <> "")),
+				    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each ([Date] <> null and [Date] <> "")),
+				    #"Added Custom5" = Table.AddColumn(#"Filtered Rows1", "MonthNameTrim", each Text.Start([MonthName], 3)),
+				    #"Added Custom6" = Table.AddColumn(#"Added Custom5", "MonthStart", each Date.StartOfMonth([Date])),
+				    #"Added Custom7" = Table.AddColumn(#"Added Custom6", "MonthDay", each Date.Day([Date])),
+				    #"Added Custom8" = Table.AddColumn(#"Added Custom7", "YearMonth", each [MonthNameTrim] & Text.From([Year]))
+				in
+				    #"Added Custom8"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

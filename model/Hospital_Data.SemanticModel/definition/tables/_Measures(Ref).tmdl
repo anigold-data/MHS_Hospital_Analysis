@@ -1,0 +1,62 @@
+table _Measures(Ref)
+	lineageTag: ece1909f-a88a-40d6-a541-43a91529255a
+
+	measure 'Total Pathways' = DISTINCTCOUNT(fact_rtt_referrals[PathwayID])
+		formatString: 0
+		lineageTag: ef89512e-053b-47ad-925a-a12b3ae5b484
+
+	measure 'Completed Pathways' = CALCULATE([Total Pathways], fact_rtt_referrals[Status] = "Completed")
+		formatString: 0
+		lineageTag: 6506a086-c33b-41e3-81db-e9efc001317e
+
+	measure 'Waiting List Size' = CALCULATE([Total Pathways], fact_rtt_referrals[Status] = "Still Waiting")
+		formatString: 0
+		lineageTag: b4ae2c2d-f9e0-4e98-8b3f-4746470d91d1
+
+	measure 'Completed Within 18 Weeks' =
+			
+			CALCULATE([Completed Pathways], fact_rtt_referrals[WeeksWaiting] <= 18)
+		formatString: 0
+		lineageTag: 3d7f00f8-cabc-48fb-9934-d9e7675227c1
+
+	measure '18-Week RTT %' = DIVIDE([Completed Within 18 Weeks], [Completed Pathways], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 55425cec-ef31-4ae7-9d1d-134037cb2ac1
+
+	measure 'Avg Weeks Waiting' = AVERAGE(fact_rtt_referrals[WeeksWaiting])
+		lineageTag: 118767ca-04d5-402e-a900-f25a2c9097e5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Median Weeks Waiting' = MEDIAN(fact_rtt_referrals[WeeksWaiting])
+		lineageTag: 530262a1-9a1e-4587-ab6a-93c3882229af
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '52-Week Breaches' = CALCULATE(COUNTROWS(FILTER(fact_rtt_referrals, fact_rtt_referrals[WeeksWaiting] > 52)), fact_rtt_referrals[Status] = "Still Waiting")
+		formatString: 0
+		lineageTag: 87339725-7290-4d8a-9b7c-14d5b7ce1e2d
+
+	column Dummy
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9b55590b-82ca-4345-899e-76fe27344fa4
+		summarizeBy: sum
+		sourceColumn: Dummy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures(Ref) = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlGKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Dummy = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Dummy", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

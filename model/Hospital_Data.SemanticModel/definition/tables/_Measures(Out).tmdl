@@ -1,0 +1,152 @@
+table _Measures(Out)
+	lineageTag: 0aa933fe-08a6-4beb-84ba-611376735cd5
+
+	measure 'Total Appointments' = DISTINCTCOUNT(fact_outpatient[AppointmentID])
+		formatString: 0
+		lineageTag: 6d4d4a54-baed-4e0e-868c-ce66d10f5fee
+
+	measure 'Attended Appointments' = CALCULATE([Total Appointments], fact_outpatient[Status] = "Attended")
+		formatString: 0
+		lineageTag: 4c073f32-2f17-4262-aff7-292c41b43efe
+
+	measure 'DNA(Did Not Attend) Count' = CALCULATE([Total Appointments], fact_outpatient[Status] = "DNA")
+		formatString: 0
+		lineageTag: 69a68a2a-692d-4356-aca1-7e7e18331d6d
+
+	measure 'DNA Rate %' = DIVIDE([DNA(Did Not Attend) Count], [Total Appointments], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 358f4187-0fa1-4ca2-9ecd-0f90ebed333f
+
+	measure 'Cancellation Rate %' = DIVIDE(CALCULATE([Total Appointments], fact_outpatient[Status] = "Cancelled"), [Total Appointments], 0)
+		lineageTag: e09e64f5-e2ee-43d9-b826-a31f3b9e5516
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Attendance Rate %' = DIVIDE([Attended Appointments], [Total Appointments], 0)
+		lineageTag: 9bd722c3-dce5-4c1b-935c-fbcdb040d460
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Wasted Slots' = [DNA(Did Not Attend) Count] + CALCULATE([Total Appointments], fact_outpatient[Status] = "Cancelled")
+		formatString: 0
+		lineageTag: a881bb57-da44-41be-a716-61db305adcd7
+
+	measure 'Avg Wait to Appointment (Days)' = AVERAGE(fact_outpatient[WaitDays])
+		lineageTag: 33d81547-fcc0-4157-86e3-903397e5187f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'First-to-Follow-Up Ratio' = DIVIDE(CALCULATE([Total Appointments], fact_outpatient[AppointmentType] = "Follow-up"), CALCULATE([Total Appointments], fact_outpatient[AppointmentType] = "First"), 0)
+		formatString: 0.00
+		lineageTag: 1eef7232-dbe0-49e5-af1a-96e7f14fe0a2
+
+	measure 'DNA Gap (pts)' = ```
+			
+			
+			VAR MostDeprivedRate = [Most Deprived Rate]
+			VAR LeastDeprivedRate = [Least Deprived Rate]
+			
+			VAR GapPoints = (MostDeprivedRate - LeastDeprivedRate) * 100
+			
+			RETURN
+			    GapPoints
+			
+			```
+		lineageTag: 07e93cec-7bc5-40e8-8601-1d901a8273a2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'DNA Gap Ratio' =
+			
+			
+			VAR MostDeprivedRate = [Most Deprived Rate]
+			
+			VAR LeastDeprivedRate = [Least Deprived Rate]
+			
+			VAR DNAGapRatio = FORMAT(DIVIDE( MostDeprivedRate, LeastDeprivedRate),  "0.0""x""")
+			
+			RETURN
+			    DNAGapRatio
+		lineageTag: fdbfbcf1-e155-4f32-820e-efec5605f3be
+
+	measure 'Most Deprived Rate' = CALCULATE([DNA Rate %], dim_patient[IMDDecile] <= 3)
+		lineageTag: aa5776a5-a9e6-4d04-8ef6-3c4a4e3fb8c1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Least Deprived Rate' = CALCULATE([DNA Rate %], dim_patient[IMDDecile] >= 8)
+		lineageTag: fc39fce5-58c7-414b-ac2b-7e9a2053000b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'DNA Rate Trust' =
+			
+			CALCULATE( [DNA Rate %], REMOVEFILTERS( dim_patient ))
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 0ffd9022-6b90-4cb3-89d1-580487fc2353
+
+	measure 'DNA Rate YOY pp' =
+			
+			VAR CurrentValue = [DNA Rate %]
+			VAR PriorValue =
+			    CALCULATE( [DNA Rate %], SAMEPERIODLASTYEAR( dim_date[Date] ) )
+			RETURN
+			    IF(
+			        [Period Comparable] && NOT ISBLANK( CurrentValue ) && NOT ISBLANK( PriorValue ),
+			        ( CurrentValue - PriorValue ) * 100
+			    )
+		lineageTag: dec4955a-88b1-462c-b960-7230557a3240
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'DNA Gap YOY pts' =
+			
+			VAR CurrentValue = [DNA Gap (pts)]
+			VAR PriorValue =
+			    CALCULATE( [DNA Gap (pts)], SAMEPERIODLASTYEAR( dim_date[Date] ) )
+			RETURN
+			    IF(
+			        [Period Comparable] && NOT ISBLANK( CurrentValue ) && NOT ISBLANK( PriorValue ),
+			        CurrentValue - PriorValue
+			    )
+		lineageTag: 0b940ebc-7bd9-46ca-a9e3-750014c00077
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Response Rate YOY pp' =
+			
+			VAR CurrentValue = [Response Rate %]
+			VAR PriorValue =
+			    CALCULATE( [Response Rate %], SAMEPERIODLASTYEAR( dim_date[Date] ) )
+			RETURN
+			    IF(
+			        [Period Comparable] && NOT ISBLANK( CurrentValue ) && NOT ISBLANK( PriorValue ),
+			        ( CurrentValue - PriorValue ) * 100
+			    )
+		lineageTag: d05fd1b2-860e-4276-a3b0-b060b1ec88c5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Dummy
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bf5fdd5c-7fa6-40a6-b621-88d5710ede6c
+		summarizeBy: sum
+		sourceColumn: Dummy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures(Out) = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlWKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Dummy = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Dummy", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

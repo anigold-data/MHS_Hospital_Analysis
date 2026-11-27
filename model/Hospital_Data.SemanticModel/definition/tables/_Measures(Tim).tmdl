@@ -1,0 +1,161 @@
+table _Measures(Tim)
+	lineageTag: e2590b0f-25a9-4e44-aaac-e0de90dda934
+
+	measure 'Admissions YTD' = CALCULATE([Total Admissions], DATESYTD(dim_date[Date]))
+		formatString: 0
+		lineageTag: 182c7935-3413-448c-ac86-b34ca9e8e43d
+
+		changedProperty = IsHidden
+
+	measure 'Deaths YTD' = CALCULATE([Deaths], DATESYTD(dim_date[Date]))
+		formatString: 0
+		lineageTag: ba455040-aa4a-4f64-acb5-3287ee673d1e
+
+	measure 'Admissions FYTD' = CALCULATE([Total Admissions], DATESYTD(dim_date[Date], "3-31"))
+		formatString: 0
+		lineageTag: 43a4c315-d19b-4bcd-a620-477ebc4bdc49
+
+	measure 'Admissions MOM %' =
+			
+			
+			VAR CurrentMonth = [Total Admissions]
+			
+			VAR LastMonth = CALCULATE([Total Admissions], DATEADD(dim_date[Date], -1, MONTH))
+			
+			RETURN
+			    DIVIDE(CurrentMonth - LastMonth, LastMonth)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 790d685f-3b45-4287-885e-140f3ee00d40
+
+	measure 'Admissions 3M Rolling Avg' =
+			
+			
+			VAR Window = DATESINPERIOD(dim_date[Date], MAX(dim_date[Date]), -3, MONTH)
+			
+			RETURN
+			    CALCULATE(AVERAGEX(VALUES(dim_date[MonthStart]), [Total Admissions]), Window)
+		lineageTag: 98d337b9-c577-4089-844a-a676996c9f91
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Income YTD' = CALCULATE([Total Income], DATESYTD(dim_date[Date]))
+		lineageTag: 7a3ef427-da14-44f2-be22-9fa14ac67676
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Income FYTD' = CALCULATE([Total Income], DATESYTD(dim_date[Date], "3-31"))
+		lineageTag: 88eed569-c4d3-47dc-85cc-f358a0f5b2e8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Income YOY %' =
+			
+			
+			VAR CurrentYear = [Total Income]
+			
+			VAR LastYear = CALCULATE([Total Income], SAMEPERIODLASTYEAR(dim_date[Date]))
+			
+			RETURN
+			    IF (
+			        [Period Comparable] && NOT ISBLANK ( CurrentYear ) && NOT ISBLANK ( LastYear ),
+			        DIVIDE ( CurrentYear - LastYear, LastYear )
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 6cb44bf9-72ae-4b19-aa2a-c3cbe69a7796
+
+	measure 'Income 3M Rolling Avg' =
+			
+			
+			VAR window = DATESINPERIOD(dim_date[Date], MAX(dim_date[Date]), -3, MONTH)
+			
+			RETURN
+			    CALCULATE(AVERAGEX(VALUES(dim_date[MonthStart]), [Total Income]), window)
+		lineageTag: f9468887-452a-4327-89e6-61d0e2acaef2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Income MOM %' =
+			
+			
+			VAR CurrentMonth = [Total Income]
+			
+			VAR LastMonth = CALCULATE([Total Income], DATEADD(dim_date[Date], -1, MONTH))
+			
+			RETURN
+			    DIVIDE(CurrentMonth - LastMonth, LastMonth)
+		lineageTag: c92f933f-4a62-4f4e-8cbf-791813312af3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cost YTD' = CALCULATE([Total Cost], DATESYTD(dim_date[Date]))
+		lineageTag: 82dab832-8776-4b4a-906c-1f01e430a919
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cost FYTD' = CALCULATE([Total Cost], DATESYTD(dim_date[Date], "3-31"))
+		lineageTag: a9fc79a7-8b91-452c-93cc-8c68c4364196
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cost 3M Rolling Avg' =
+			
+			
+			VAR window = DATESINPERIOD(dim_date[Date], MAX(dim_date[MonthStart]), -3, MONTH)
+			
+			RETURN
+			    CALCULATE(AVERAGEX(VALUES(dim_date[Date]), [Total Cost]), window)
+		lineageTag: 4e16b47e-ca64-40e2-918a-52e9b24213b2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cost MOM %' =
+			
+			
+			VAR CurrentMonth = [Total Cost]
+			
+			VAR LastMonth = CALCULATE([Total Cost], DATEADD(dim_date[Date], -1, MONTH))
+			
+			RETURN
+			    DIVIDE(CurrentMonth - LastMonth, LastMonth)
+		lineageTag: 18a75bb6-8ff5-4b72-8789-82fa7649ec25
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cost YOY %' =
+			
+			
+			VAR CurrentYear = [Total Cost]
+			
+			VAR LastYear = CALCULATE([Total Cost], SAMEPERIODLASTYEAR(dim_date[Date]))
+			
+			RETURN
+			    IF (
+			        [Period Comparable] && NOT ISBLANK ( CurrentYear ) && NOT ISBLANK ( LastYear ),
+			        DIVIDE ( CurrentYear - LastYear, LastYear )
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: a397d9e0-40bc-42f2-9ebb-c66fffa9749c
+
+	column Dummy
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 419349bc-10ef-442a-91f7-3292e615d360
+		summarizeBy: sum
+		sourceColumn: Dummy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures(Tim) = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WslCKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Dummy = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Dummy", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,372 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 2530,
+        "y": 11
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 806.85182788028715,
+            "y": 0
+          },
+          "nodeIndex": "dim_department",
+          "nodeLineageTag": "1a70b80c-4ef7-4639-9950-e55b9c7b1f6a",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 196,
+            "y": 536.96234724591409
+          },
+          "nodeIndex": "dim_doctor",
+          "nodeLineageTag": "bed9b1aa-273d-4375-ac6d-6972b49db7d3",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 202,
+            "y": 0
+          },
+          "nodeIndex": "dim_patient",
+          "nodeLineageTag": "43accd5d-6259-4dee-905d-d7e9d496ac7e",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 251.58996781991755,
+            "y": 271.87531201685886
+          },
+          "nodeIndex": "fact_admissions",
+          "nodeLineageTag": "7031ed8a-b477-4075-9eed-23bbd424914c",
+          "size": {
+            "height": 240,
+            "width": 235
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 516.85182788028715,
+            "y": 268.04284630126568
+          },
+          "nodeIndex": "fact_ae_attendances",
+          "nodeLineageTag": "413aaf46-b32b-44ff-8e96-edf0359dea84",
+          "size": {
+            "height": 241,
+            "width": 219
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1015.8518278802871,
+            "y": 264.72516598447851
+          },
+          "nodeIndex": "fact_bed_occupancy",
+          "nodeLineageTag": "7a43a406-5153-4822-b923-2f667bf62965",
+          "size": {
+            "height": 205,
+            "width": 185
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 558.7614225107161,
+            "y": 530
+          },
+          "nodeIndex": "fact_outpatient",
+          "nodeLineageTag": "53436005-fd36-47a8-b665-440227b9be97",
+          "size": {
+            "height": 198,
+            "width": 223
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 257
+          },
+          "nodeIndex": "fact_rtt_referrals",
+          "nodeLineageTag": "0251936f-6ec7-4c42-a596-002325dddee0",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 760,
+            "y": 271.72516598447851
+          },
+          "nodeIndex": "fact_staffing",
+          "nodeLineageTag": "aaba9823-1229-44dc-ac53-4cc906a95863",
+          "size": {
+            "height": 229,
+            "width": 200
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 499,
+            "y": 0
+          },
+          "nodeIndex": "dim_date",
+          "nodeLineageTag": "dbdd8b37-cc93-4e78-8d1e-df9b23c447d0",
+          "size": {
+            "height": 221,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1533,
+            "y": 210.5
+          },
+          "nodeIndex": "_Measures(A&E)",
+          "nodeLineageTag": "78a599b2-19e4-4fcd-b83b-c3be9f04e64f",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1610,
+            "y": 372.5
+          },
+          "nodeIndex": "_Measures(Adm)",
+          "nodeLineageTag": "23e9030a-7a06-485f-9cb7-34cbd4425204",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1894,
+            "y": 372.5
+          },
+          "nodeIndex": "_Measures(Bed)",
+          "nodeLineageTag": "1caced36-653a-46cc-b7bd-1d825cbd5ac6",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2178,
+            "y": 372.5
+          },
+          "nodeIndex": "_Measures(Ref)",
+          "nodeLineageTag": "ece1909f-a88a-40d6-a541-43a91529255a",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2462,
+            "y": 372.5
+          },
+          "nodeIndex": "_Measures(Out)",
+          "nodeLineageTag": "0aa933fe-08a6-4beb-84ba-611376735cd5",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2746,
+            "y": 372.5
+          },
+          "nodeIndex": "_Measure(Stf)",
+          "nodeLineageTag": "8191a3a1-f687-46e1-9560-a69c12b9e94a",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3030,
+            "y": 372.5
+          },
+          "nodeIndex": "_Measures(Fin)",
+          "nodeLineageTag": "7704db04-c0d3-44f9-be24-1da3666d5b33",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3314,
+            "y": 372.5
+          },
+          "nodeIndex": "_Measures(Tim)",
+          "nodeLineageTag": "e2590b0f-25a9-4e44-aaac-e0de90dda934",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3598,
+            "y": 372.5
+          },
+          "nodeIndex": "_Measure(Targ)",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3882,
+            "y": 372.5
+          },
+          "nodeIndex": "_Colorcode",
+          "nodeLineageTag": "671db897-2ca4-4a05-9ed7-5d7c38ba3814",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4166,
+            "y": 372.5
+          },
+          "nodeIndex": "_CardNotes",
+          "nodeLineageTag": "e8d792a2-c7ae-4a94-b23c-f6b4696db2e8",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 892,
+            "y": 540.5
+          },
+          "nodeIndex": "dim_triage",
+          "nodeLineageTag": "d177290a-74f2-415c-a98e-865e3745b1e4",
+          "size": {
+            "height": 185,
+            "width": 233
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3767,
+            "y": 107.5
+          },
+          "nodeIndex": "Waterfall Categories",
+          "nodeLineageTag": "cc3c80ac-099b-496b-99c4-c2158003a378",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4929,
+            "y": 312.5
+          },
+          "nodeIndex": "Scorecard",
+          "nodeLineageTag": "ea4ccd18-b54f-490e-8139-e735f3e48aa6",
+          "size": {
+            "height": 171,
+            "width": 248
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 5302,
+            "y": 348.5
+          },
+          "nodeIndex": "KPI Scorecard",
+          "nodeLineageTag": "b41351ba-9f76-488c-965c-27fc2a144145",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 5586,
+            "y": 372.5
+          },
+          "nodeIndex": "_ChartTitles",
+          "nodeLineageTag": "06c0783e-cf7c-4ba8-8ff8-7658af52c619",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 5870,
+            "y": 372.5
+          },
+          "nodeIndex": "_PageHeaders&Footnotes",
+          "nodeLineageTag": "c4698072-db62-4829-ba4d-fa7680878056",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

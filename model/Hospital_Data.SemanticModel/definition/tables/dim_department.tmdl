@@ -1,0 +1,51 @@
+table dim_department
+	lineageTag: 1a70b80c-4ef7-4639-9950-e55b9c7b1f6a
+
+	column DepartmentID
+		dataType: int64
+		formatString: 0
+		lineageTag: 32fac459-94a6-498f-a32c-2fc64bd79e6e
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DepartmentName
+		dataType: string
+		lineageTag: 30e9e2e6-1605-40c6-9b9a-e5e348952be7
+		summarizeBy: none
+		sourceColumn: DepartmentName
+
+		annotation SummarizationSetBy = Automatic
+
+	column AvailableBeds
+		dataType: int64
+		formatString: 0
+		lineageTag: 508ced06-0fed-4dbe-8684-8b00363fd353
+		summarizeBy: sum
+		sourceColumn: AvailableBeds
+
+		annotation SummarizationSetBy = Automatic
+
+	column Site
+		dataType: string
+		lineageTag: 99b9690c-4477-45f2-a53c-4c937a3b8cdd
+		summarizeBy: none
+		sourceColumn: Site
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_department = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\adeda\OneDrive\Desktop\MHS_Hospital_Analysis\data\dim_department.csv"),[Delimiter=",", Columns=4, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"DepartmentID", Int64.Type}, {"DepartmentName", type text}, {"AvailableBeds", Int64.Type}, {"Site", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
